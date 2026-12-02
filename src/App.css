@@ -2508,3 +2508,292 @@
     align-items: flex-start;
   }
 }
+
+
+/* =========================================
+   VEGA — SETTINGS WORKSPACE
+========================================= */
+
+.main-content .settings-page {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 38px 48px 42px;
+}
+
+/* Settings page heading */
+
+.main-content .settings-header {
+  align-items: flex-start;
+  margin-bottom: 30px;
+}
+
+.main-content .settings-eyebrow {
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.main-content .settings-header h1 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(24px, 2.2vw, 30px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.25;
+}
+
+.main-content .settings-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Save buttons */
+
+.main-content .settings-save {
+  min-width: 132px;
+  min-height: 42px;
+  padding: 11px 19px;
+  border: none;
+  border-radius: 7px;
+  background: var(--teal);
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.main-content .settings-save:hover {
+  background: #206b61;
+  transform: translateY(-1px);
+}
+
+/* Save confirmation */
+
+.main-content .settings-save-message {
+  margin: -12px 0 20px;
+  padding: 11px 14px;
+  border: 1px solid #dce9e2;
+  border-radius: 7px;
+  background: #edf5f0;
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Settings cards */
+
+.main-content .settings-layout {
+  gap: 20px;
+}
+
+.main-content .settings-card {
+  padding: 25px;
+  border-color: var(--border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(23, 43, 58, .025);
+}
+
+/* Bottom save button */
+
+.settings-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+  padding-bottom: 5px;
+}
+
+/* Demo information */
+
+.main-content .settings-demo-note {
+  margin-top: 22px;
+  padding: 15px 17px;
+  border: 1px solid #e4ebe7;
+  border-radius: 8px;
+  background: #f7f9f7;
+}
+
+/* Responsive settings layout */
+
+@media (max-width: 1150px) {
+  .main-content .settings-page {
+    padding: 34px 30px 35px;
+  }
+}
+
+@media (max-width: 850px) {
+  .main-content .settings-page {
+    padding: 30px 24px 35px;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content .settings-page {
+    padding: 25px 17px 30px;
+  }
+
+  .main-content .settings-header {
+    gap: 15px;
+  }
+
+  .main-content .settings-header h1 {
+    font-size: 23px;
+  }
+
+  .main-content .settings-header p {
+    max-width: 290px;
+  }
+
+  .main-content .settings-save {
+    min-width: 115px;
+    padding: 10px 13px;
+  }
+
+  .main-content .settings-card {
+    padding: 17px;
+  }
+
+  .settings-footer-actions {
+    margin-top: 18px;
+  }
+}
+
+/* =========================================
+   VEGA — NEW PATIENT FORM
+========================================= */
+
+.patient-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(23, 43, 58, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.patient-modal {
+  width: 100%;
+  max-width: 540px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 20px 60px rgba(23, 43, 58, 0.18);
+}
+
+.patient-modal-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.patient-modal-heading h2 {
+  margin: 8px 0;
+  color: var(--navy);
+  font-size: 23px;
+}
+
+.patient-modal-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.patient-modal-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sage);
+  color: var(--navy);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.patient-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.patient-form-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.patient-form-fields label > span {
+  display: inline;
+  color: #c45d54;
+}
+
+.patient-form-fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.patient-form-fields input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(38, 124, 112, 0.1);
+}
+
+.patient-form-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--sage);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.patient-form-note span {
+  color: var(--teal);
+}
+
+.patient-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.patient-form-actions button {
+  min-height: 42px;
+}
+
+@media (max-width: 600px) {
+  .patient-modal {
+    padding: 24px 20px;
+  }
+
+  .patient-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .patient-form-actions button {
+    width: 100%;
+  }
+}
