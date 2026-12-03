@@ -39,6 +39,35 @@ const appointments = [
   { time: '1:00 PM', name: 'Liam Anderson', type: 'Progress check', color: 'sage' },
 ]
 
+type PhysicianRecord = {
+  id: string
+  name: string
+  specialty: string
+}
+
+const physicianDirectory: PhysicianRecord[] = [
+  {
+    id: 'PHY-001',
+    name: 'Dr. James Carter',
+    specialty: 'Family Medicine',
+  },
+  {
+    id: 'PHY-002',
+    name: 'Dr. Melissa Grant',
+    specialty: 'Orthopedics',
+  },
+  {
+    id: 'PHY-003',
+    name: 'Dr. Priya Shah',
+    specialty: 'Sports Medicine',
+  },
+  {
+    id: 'PHY-004',
+    name: 'Dr. Daniel Kim',
+    specialty: 'Neurology',
+  },
+]
+
 type PatientRecord = {
   id: string
   name: string
@@ -46,6 +75,7 @@ type PatientRecord = {
   phone: string
   lastVisit: string
   status: 'Active' | 'Inactive'
+  assignedPhysician: string
 }
 
 const initialPatientRecords: PatientRecord[] = [
@@ -56,6 +86,7 @@ const initialPatientRecords: PatientRecord[] = [
     phone: '(555) 204-1182',
     lastVisit: 'Dec 1, 2026',
     status: 'Active',
+    assignedPhysician: 'Dr. James Carter',
   },
   {
     id: 'PT-1047',
@@ -64,6 +95,7 @@ const initialPatientRecords: PatientRecord[] = [
     phone: '(555) 204-1183',
     lastVisit: 'Nov 30, 2026',
     status: 'Active',
+    assignedPhysician: 'Dr. Melissa Grant',
   },
   {
     id: 'PT-1046',
@@ -72,6 +104,7 @@ const initialPatientRecords: PatientRecord[] = [
     phone: '(555) 204-1184',
     lastVisit: 'Nov 28, 2026',
     status: 'Active',
+    assignedPhysician: 'Dr. Priya Shah',
   },
   {
     id: 'PT-1045',
@@ -80,6 +113,7 @@ const initialPatientRecords: PatientRecord[] = [
     phone: '(555) 204-1185',
     lastVisit: 'Nov 26, 2026',
     status: 'Active',
+    assignedPhysician: 'Dr. James Carter',
   },
   {
     id: 'PT-1044',
@@ -88,6 +122,7 @@ const initialPatientRecords: PatientRecord[] = [
     phone: '(555) 204-1186',
     lastVisit: 'Nov 24, 2026',
     status: 'Inactive',
+    assignedPhysician: 'Dr. Daniel Kim',
   },
   {
     id: 'PT-1043',
@@ -96,10 +131,21 @@ const initialPatientRecords: PatientRecord[] = [
     phone: '(555) 204-1187',
     lastVisit: 'Nov 21, 2026',
     status: 'Active',
+    assignedPhysician: 'Dr. Melissa Grant',
   },
 ]
 
-const referralRecords = [
+type ReferralRecord = {
+  id: string
+  patient: string
+  provider: string
+  practice: string
+  received: string
+  source: string
+  status: 'New' | 'Under Review' | 'Ready to Schedule' | 'Scheduled' | 'Closed'
+}
+
+const referralRecords: ReferralRecord[] = [
   {
     id: 'RF-2081',
     patient: 'Ava Thompson',
@@ -178,7 +224,9 @@ function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [taskRecords, setTaskRecords] = useState(initialTaskRecords)
   const [patientRecords, setPatientRecords] = useState(initialPatientRecords)
+  const [referralRecordsState, setReferralRecordsState] = useState<ReferralRecord[]>(referralRecords)
   const [showNewPatientForm, setShowNewPatientForm] = useState(false)
+  const [showNewReferralForm, setShowNewReferralForm] = useState(false)
 
   const openTaskCount = taskRecords.filter((task) => !task.completed).length
 
@@ -197,6 +245,24 @@ function App() {
 
     setPatientRecords((current) => [newPatient, ...current])
     setShowNewPatientForm(false)
+  }
+
+  function handleAddReferral(
+    referral: Omit<ReferralRecord, 'id' | 'status'>,
+  ) {
+    const highestId = referralRecordsState.reduce((highest, current) => {
+      const number = Number(current.id.replace('RF-', ''))
+      return Math.max(highest, number)
+    }, 0)
+
+    const newReferral: ReferralRecord = {
+      ...referral,
+      id: `RF-${highestId + 1}`,
+      status: 'New',
+    }
+
+    setReferralRecordsState((current) => [newReferral, ...current])
+    setShowNewReferralForm(false)
   }
 
   return (
@@ -334,19 +400,23 @@ function App() {
         ) : activePage === 'Schedule' ? (
           <SchedulePage />
         ) : activePage === 'Referrals' ? (
-          <ReferralsPage />
+          <ReferralsPage
+            referralRecords={referralRecordsState}
+            onNewReferral={() => setShowNewReferralForm(true)}
+          />
         ) : activePage === 'Tasks' ? (
           <TasksPage taskRecords={taskRecords} setTaskRecords={setTaskRecords} />
         ) : activePage === 'Assistant' ? (
           <AssistantPage
-  taskRecords={taskRecords}
-  patientRecords={patientRecords}
-  onNavigate={setActivePage}
-/>
+            taskRecords={taskRecords}
+            patientRecords={patientRecords}
+            onNavigate={setActivePage}
+          />
         ) : activePage === 'Reports' ? (
-         <ReportsPage taskRecords={taskRecords}
-  patientRecords={patientRecords}
-/>
+          <ReportsPage
+            taskRecords={taskRecords}
+            patientRecords={patientRecords}
+          />
         ) : activePage === 'Settings' ? (
           <SettingsPage />
         ) : null}
@@ -356,6 +426,13 @@ function App() {
         <NewPatientForm
           onSave={handleAddPatient}
           onCancel={() => setShowNewPatientForm(false)}
+        />
+      )}
+
+      {showNewReferralForm && (
+        <NewReferralForm
+          onSave={handleAddReferral}
+          onCancel={() => setShowNewReferralForm(false)}
         />
       )}
     </div>
@@ -588,15 +665,22 @@ function PatientsPage({
   onNewPatient: () => void
 }) {
   const [searchTerm, setSearchTerm] = useState('')
+  const [physicianFilter, setPhysicianFilter] = useState('All')
 
   const filteredPatients = patientRecords.filter((patient) => {
     const search = searchTerm.toLowerCase()
 
-    return (
+    const matchesSearch =
       patient.name.toLowerCase().includes(search) ||
       patient.id.toLowerCase().includes(search) ||
-      patient.email.toLowerCase().includes(search)
-    )
+      patient.email.toLowerCase().includes(search) ||
+      patient.assignedPhysician.toLowerCase().includes(search)
+
+    const matchesPhysician =
+      physicianFilter === 'All' ||
+      patient.assignedPhysician === physicianFilter
+
+    return matchesSearch && matchesPhysician
   })
 
   return (
@@ -620,14 +704,32 @@ function PatientsPage({
           </div>
         </div>
 
-        <div className="patient-search">
-          <input
-            type="search"
-            placeholder="Search by patient name, ID, or email..."
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            aria-label="Search patients"
-          />
+        <div className="patient-directory-controls">
+          <div className="patient-search">
+            <input
+              type="search"
+              placeholder="Search by patient, ID, email, or physician..."
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              aria-label="Search patients"
+            />
+          </div>
+
+          <div className="patient-physician-filter">
+            <label htmlFor="patient-physician-filter">Assigned physician</label>
+            <select
+              id="patient-physician-filter"
+              value={physicianFilter}
+              onChange={(event) => setPhysicianFilter(event.target.value)}
+            >
+              <option value="All">All physicians</option>
+              {physicianDirectory.map((physician) => (
+                <option key={physician.id} value={physician.name}>
+                  {physician.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="patient-table-wrapper">
@@ -636,6 +738,7 @@ function PatientsPage({
               <tr>
                 <th>Patient</th>
                 <th>Patient ID</th>
+                <th>Assigned physician</th>
                 <th>Phone</th>
                 <th>Last visit</th>
                 <th>Status</th>
@@ -649,6 +752,7 @@ function PatientsPage({
                     <div className="patient-email">{patient.email}</div>
                   </td>
                   <td>{patient.id}</td>
+                  <td>{patient.assignedPhysician}</td>
                   <td>{patient.phone}</td>
                   <td>{patient.lastVisit}</td>
                   <td>
@@ -663,7 +767,7 @@ function PatientsPage({
 
           {filteredPatients.length === 0 && (
             <div className="patient-empty">
-              No patients match your search.
+              No patients match your search or selected physician.
             </div>
           )}
         </div>
@@ -683,7 +787,15 @@ function PatientsPage({
 
 
 
-function ReferralsPage() {
+type ReferralsPageProps = {
+  referralRecords: ReferralRecord[]
+  onNewReferral: () => void
+}
+
+function ReferralsPage({
+  referralRecords,
+  onNewReferral,
+}: ReferralsPageProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
 
@@ -721,7 +833,11 @@ function ReferralsPage() {
           <h1>Referrals</h1>
           <p>Track incoming referrals and keep every new opportunity moving.</p>
         </div>
-        <button className="primary-button" type="button">
+        <button
+          className="primary-button"
+          type="button"
+          onClick={onNewReferral}
+        >
           ＋ <span>New referral</span>
         </button>
       </section>
@@ -850,26 +966,210 @@ function ReferralsPage() {
   )
 }
 
-function SchedulePage() {
-  const [weekStart, setWeekStart] = useState(new Date(2026, 10, 30))
+type NewReferralFormProps = {
+  onSave: (referral: Omit<ReferralRecord, 'id' | 'status'>) => void
+  onCancel: () => void
+}
 
-  const sampleAppointments = [
-    { date: '2026-11-30', time: '9:00 AM', name: 'Sarah Mitchell', type: 'Initial evaluation', color: 'sage', duration: '60 min' },
-    { date: '2026-11-30', time: '10:30 AM', name: 'Michael Brooks', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-11-30', time: '1:00 PM', name: 'Olivia Bennett', type: 'Progress check', color: 'peach', duration: '45 min' },
-    { date: '2026-12-01', time: '9:30 AM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-01', time: '11:00 AM', name: 'Emma Davis', type: 'Initial evaluation', color: 'sage', duration: '60 min' },
-    { date: '2026-12-01', time: '2:00 PM', name: 'Liam Anderson', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-02', time: '9:00 AM', name: 'Olivia Bennett', type: 'Initial evaluation', color: 'sage', duration: '60 min' },
-    { date: '2026-12-02', time: '10:30 AM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-02', time: '11:15 AM', name: 'Emma Davis', type: 'Follow-up visit', color: 'peach', duration: '30 min' },
-    { date: '2026-12-02', time: '1:00 PM', name: 'Liam Anderson', type: 'Progress check', color: 'sage', duration: '45 min' },
-    { date: '2026-12-03', time: '9:30 AM', name: 'Sarah Mitchell', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-03', time: '11:00 AM', name: 'Michael Brooks', type: 'Progress check', color: 'peach', duration: '45 min' },
-    { date: '2026-12-03', time: '2:30 PM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-04', time: '10:00 AM', name: 'Emma Davis', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-04', time: '1:30 PM', name: 'Olivia Bennett', type: 'Progress check', color: 'peach', duration: '45 min' },
+function NewReferralForm({ onSave, onCancel }: NewReferralFormProps) {
+  const [patient, setPatient] = useState('')
+  const [provider, setProvider] = useState('')
+  const [practice, setPractice] = useState('')
+  const [received, setReceived] = useState('2026-12-03')
+  const [source, setSource] = useState('Physician')
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const [year, month, day] = received.split('-').map(Number)
+    const formattedDate = new Date(year, month - 1, day).toLocaleDateString(
+      'en-US',
+      {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      },
+    )
+
+    onSave({
+      patient: patient.trim(),
+      provider: provider.trim(),
+      practice: practice.trim(),
+      received: formattedDate,
+      source,
+    })
+  }
+
+  return (
+    <div className="referral-modal-overlay" onMouseDown={onCancel}>
+      <section
+        className="referral-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="new-referral-title"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="referral-modal-heading">
+          <div>
+            <div className="eyebrow">INTAKE MANAGEMENT</div>
+            <h2 id="new-referral-title">New referral</h2>
+            <p>Add an incoming referral to your practice pipeline.</p>
+          </div>
+
+          <button
+            className="referral-modal-close"
+            type="button"
+            onClick={onCancel}
+            aria-label="Close form"
+          >
+            ×
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="referral-form-fields">
+            <label className="referral-form-field">
+              <span>Patient name</span>
+              <input
+                type="text"
+                value={patient}
+                onChange={(event) => setPatient(event.target.value)}
+                placeholder="Enter patient name"
+                required
+                autoFocus
+              />
+            </label>
+
+            <label className="referral-form-field">
+              <span>Referring provider</span>
+              <input
+                type="text"
+                value={provider}
+                onChange={(event) => setProvider(event.target.value)}
+                placeholder="e.g. Dr. James Carter"
+                required
+              />
+            </label>
+
+            <label className="referral-form-field">
+              <span>Referring practice</span>
+              <input
+                type="text"
+                value={practice}
+                onChange={(event) => setPractice(event.target.value)}
+                placeholder="Enter practice or organization"
+                required
+              />
+            </label>
+
+            <div className="referral-form-row">
+              <label className="referral-form-field">
+                <span>Date received</span>
+                <input
+                  type="date"
+                  value={received}
+                  onChange={(event) => setReceived(event.target.value)}
+                  required
+                />
+              </label>
+
+              <label className="referral-form-field">
+                <span>Referral source</span>
+                <select
+                  value={source}
+                  onChange={(event) => setSource(event.target.value)}
+                >
+                  <option value="Physician">Physician</option>
+                  <option value="Provider">Provider</option>
+                  <option value="Self-referral">Self-referral</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <p className="referral-form-note">
+            New referrals are added with a status of New. You can track their
+            progress in the referral pipeline.
+          </p>
+
+          <div className="referral-form-actions">
+            <button
+              className="secondary-button"
+              type="button"
+              onClick={onCancel}
+            >
+              Cancel
+            </button>
+            <button className="primary-button" type="submit">
+              Add referral
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  )
+}
+
+
+
+
+function SchedulePage() {
+  type AppointmentRecord = {
+    date: string
+    time: string
+    name: string
+    type: string
+    color: 'sage' | 'blue' | 'peach'
+    duration: string
+    physician: string
+  }
+
+  type PositionedAppointment = AppointmentRecord & {
+    startMinutes: number
+    endMinutes: number
+    lane: number
+    laneCount: number
+  }
+
+  const initialAppointments: AppointmentRecord[] = [
+    { date: '2026-11-30', time: '9:00 AM', name: 'Sarah Mitchell', type: 'Initial evaluation', color: 'sage', duration: '60 min', physician: 'Dr. James Carter' },
+    { date: '2026-11-30', time: '10:30 AM', name: 'Michael Brooks', type: 'Follow-up visit', color: 'blue', duration: '30 min', physician: 'Dr. Melissa Grant' },
+    { date: '2026-11-30', time: '1:00 PM', name: 'Olivia Bennett', type: 'Progress check', color: 'peach', duration: '45 min', physician: 'Dr. Priya Shah' },
+    { date: '2026-12-01', time: '9:30 AM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min', physician: 'Dr. James Carter' },
+    { date: '2026-12-01', time: '11:00 AM', name: 'Emma Davis', type: 'Initial evaluation', color: 'sage', duration: '60 min', physician: 'Dr. Daniel Kim' },
+    { date: '2026-12-01', time: '2:00 PM', name: 'Liam Anderson', type: 'Follow-up visit', color: 'blue', duration: '30 min', physician: 'Dr. Melissa Grant' },
+    { date: '2026-12-02', time: '9:00 AM', name: 'Olivia Bennett', type: 'Initial evaluation', color: 'sage', duration: '60 min', physician: 'Dr. Priya Shah' },
+    { date: '2026-12-02', time: '10:30 AM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min', physician: 'Dr. James Carter' },
+    { date: '2026-12-02', time: '11:15 AM', name: 'Emma Davis', type: 'Follow-up visit', color: 'peach', duration: '30 min', physician: 'Dr. Daniel Kim' },
+    { date: '2026-12-02', time: '1:00 PM', name: 'Liam Anderson', type: 'Progress check', color: 'sage', duration: '45 min', physician: 'Dr. Melissa Grant' },
+    { date: '2026-12-03', time: '9:30 AM', name: 'Sarah Mitchell', type: 'Follow-up visit', color: 'blue', duration: '30 min', physician: 'Dr. James Carter' },
+    { date: '2026-12-03', time: '11:00 AM', name: 'Michael Brooks', type: 'Progress check', color: 'peach', duration: '45 min', physician: 'Dr. Melissa Grant' },
+    { date: '2026-12-03', time: '2:30 PM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min', physician: 'Dr. Priya Shah' },
+    { date: '2026-12-04', time: '10:00 AM', name: 'Emma Davis', type: 'Follow-up visit', color: 'blue', duration: '30 min', physician: 'Dr. Daniel Kim' },
+    { date: '2026-12-04', time: '1:30 PM', name: 'Olivia Bennett', type: 'Progress check', color: 'peach', duration: '45 min', physician: 'Dr. Priya Shah' },
   ]
+
+  const openingHour = 8
+  const closingHour = 18
+  const minutesPerDay = (closingHour - openingHour) * 60
+  const pixelsPerMinute = 1.5
+  const dayHeight = minutesPerDay * pixelsPerMinute
+  const slotMinutes = 15
+
+  const [appointments, setAppointments] = useState<AppointmentRecord[]>(initialAppointments)
+  const [weekStart, setWeekStart] = useState(new Date(2026, 10, 30))
+  const [showNewAppointmentForm, setShowNewAppointmentForm] = useState(false)
+
+  const [patientName, setPatientName] = useState('')
+  const [appointmentDate, setAppointmentDate] = useState('2026-12-03')
+  const [appointmentTime, setAppointmentTime] = useState('09:00')
+  const [appointmentType, setAppointmentType] = useState('Initial evaluation')
+  const [appointmentDuration, setAppointmentDuration] = useState('60 min')
+  const [appointmentPhysician, setAppointmentPhysician] = useState(
+    physicianDirectory[0]?.name || '',
+  )
+  const [physicianFilter, setPhysicianFilter] = useState('All')
 
   const weekDays = Array.from({ length: 5 }, (_, index) => {
     const date = new Date(weekStart)
@@ -889,6 +1189,7 @@ function SchedulePage() {
     const last = weekDays[4]
     const firstMonth = first.toLocaleDateString('en-US', { month: 'short' })
     const lastMonth = last.toLocaleDateString('en-US', { month: 'short' })
+
     return first.getMonth() === last.getMonth()
       ? `${firstMonth} ${first.getDate()} – ${last.getDate()}, ${last.getFullYear()}`
       : `${firstMonth} ${first.getDate()} – ${lastMonth} ${last.getDate()}, ${last.getFullYear()}`
@@ -904,8 +1205,224 @@ function SchedulePage() {
 
   const goToToday = () => setWeekStart(new Date(2026, 10, 30))
 
-  const weekAppointments = weekDays.flatMap((date) =>
-    sampleAppointments.filter((appointment) => appointment.date === formatDateKey(date)),
+  const timeToMinutes = (time: string) => {
+    const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i)
+
+    if (!match) return 0
+
+    let hours = Number(match[1])
+    const minutes = Number(match[2])
+    const period = match[3].toUpperCase()
+
+    if (period === 'PM' && hours !== 12) hours += 12
+    if (period === 'AM' && hours === 12) hours = 0
+
+    return hours * 60 + minutes
+  }
+
+  const formatInputTime = (totalMinutes: number) => {
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+  }
+
+  const formatDisplayTime = (totalMinutes: number) => {
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+    const period = hours >= 12 ? 'PM' : 'AM'
+    const displayHour = hours % 12 || 12
+
+    return `${displayHour}:${String(minutes).padStart(2, '0')} ${period}`
+  }
+
+  const getDurationMinutes = (duration: string) => {
+    return Number.parseInt(duration, 10) || 60
+  }
+
+  const getAppointmentsForDay = (dateKey: string) => {
+    return appointments.filter((appointment) => {
+      const matchesDate = appointment.date === dateKey
+      const matchesPhysician =
+        physicianFilter === 'All' ||
+        appointment.physician === physicianFilter
+
+      return matchesDate && matchesPhysician
+    })
+  }
+
+  const getPositionedAppointments = (
+    dayAppointments: AppointmentRecord[],
+  ): PositionedAppointment[] => {
+    const sorted = [...dayAppointments]
+      .map((appointment) => {
+        const startMinutes = timeToMinutes(appointment.time)
+
+        return {
+          ...appointment,
+          startMinutes,
+          endMinutes: startMinutes + getDurationMinutes(appointment.duration),
+        }
+      })
+      .sort((a, b) => a.startMinutes - b.startMinutes)
+
+    const laneEndTimes: number[] = []
+
+    const positioned = sorted.map((appointment) => {
+      let lane = laneEndTimes.findIndex(
+        (endTime) => endTime <= appointment.startMinutes,
+      )
+
+      if (lane === -1) {
+        lane = laneEndTimes.length
+        laneEndTimes.push(appointment.endMinutes)
+      } else {
+        laneEndTimes[lane] = appointment.endMinutes
+      }
+
+      return {
+        ...appointment,
+        lane,
+        laneCount: 0,
+      }
+    })
+
+    const laneCount = Math.max(laneEndTimes.length, 1)
+
+    return positioned.map((appointment) => ({
+      ...appointment,
+      laneCount,
+    }))
+  }
+
+  const isPhysicianAvailable = (
+    physicianName: string,
+    dateKey: string,
+    startMinutes: number,
+    durationMinutes: number,
+  ) => {
+    const endMinutes = startMinutes + durationMinutes
+
+    return !appointments.some((appointment) => {
+      if (
+        appointment.date !== dateKey ||
+        appointment.physician !== physicianName
+      ) {
+        return false
+      }
+
+      const existingStart = timeToMinutes(appointment.time)
+      const existingEnd =
+        existingStart + getDurationMinutes(appointment.duration)
+
+      return startMinutes < existingEnd && endMinutes > existingStart
+    })
+  }
+
+
+const getAvailablePhysician = (
+  dateKey: string,
+  startMinutes: number,
+) => {
+  // A 60-minute appointment must finish by closing time (6 PM).
+  if (startMinutes + 60 > closingHour * 60) {
+    return ''
+  }
+
+  if (physicianFilter !== 'All') {
+    return isPhysicianAvailable(
+      physicianFilter,
+      dateKey,
+      startMinutes,
+      60,
+    )
+      ? physicianFilter
+      : ''
+  }
+
+  return (
+    physicianDirectory.find((physician) =>
+      isPhysicianAvailable(
+        physician.name,
+        dateKey,
+        startMinutes,
+        60,
+      ),
+    )?.name || ''
+  )
+}
+
+  const openAppointmentAtSlot = (
+    dateKey: string,
+    startMinutes: number,
+  ) => {
+    const availablePhysician = getAvailablePhysician(
+      dateKey,
+      startMinutes,
+    )
+
+    if (!availablePhysician) return
+
+    setPatientName('')
+    setAppointmentDate(dateKey)
+    setAppointmentTime(formatInputTime(startMinutes))
+    setAppointmentType('Initial evaluation')
+    setAppointmentDuration('60 min')
+    setAppointmentPhysician(availablePhysician)
+    setShowNewAppointmentForm(true)
+  }
+
+  const closeAppointmentForm = () => {
+    setShowNewAppointmentForm(false)
+    setPatientName('')
+    setAppointmentDate('2026-12-03')
+    setAppointmentTime('09:00')
+    setAppointmentType('Initial evaluation')
+    setAppointmentDuration('60 min')
+    setAppointmentPhysician(physicianDirectory[0]?.name || '')
+  }
+
+  const handleAddAppointment = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    const [hours, minutes] = appointmentTime.split(':').map(Number)
+    const totalMinutes = hours * 60 + minutes
+
+    const appointmentColor =
+      appointmentType === 'Initial evaluation'
+        ? 'sage'
+        : appointmentType === 'Follow-up visit'
+          ? 'blue'
+          : 'peach'
+
+    const newAppointment: AppointmentRecord = {
+      date: appointmentDate,
+      time: formatDisplayTime(totalMinutes),
+      name: patientName.trim(),
+      type: appointmentType,
+      color: appointmentColor,
+      duration: appointmentDuration,
+      physician: appointmentPhysician,
+    }
+
+    setAppointments((current) => [...current, newAppointment])
+
+    const selectedDate = new Date(`${appointmentDate}T12:00:00`)
+    const selectedWeekStart = new Date(selectedDate)
+    const dayOfWeek = selectedDate.getDay()
+
+    selectedWeekStart.setDate(
+      selectedDate.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1),
+    )
+
+    setWeekStart(selectedWeekStart)
+    setPhysicianFilter('All')
+    closeAppointmentForm()
+  }
+
+  const timeLabels = Array.from(
+    { length: closingHour - openingHour + 1 },
+    (_, index) => openingHour + index,
   )
 
   return (
@@ -916,7 +1433,12 @@ function SchedulePage() {
           <h1>Schedule</h1>
           <p>See what's happening across your practice this week.</p>
         </div>
-        <button className="primary-button" type="button">
+
+        <button
+          className="primary-button"
+          type="button"
+          onClick={() => setShowNewAppointmentForm(true)}
+        >
           ＋ <span>New appointment</span>
         </button>
       </section>
@@ -929,6 +1451,7 @@ function SchedulePage() {
             <span>Appointments today</span>
           </div>
         </article>
+
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon amber">◷</span>
           <div>
@@ -936,6 +1459,7 @@ function SchedulePage() {
             <span>Open time slots</span>
           </div>
         </article>
+
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon blue">◎</span>
           <div>
@@ -951,62 +1475,347 @@ function SchedulePage() {
             <h2>Weekly schedule</h2>
             <p>{formatWeekRange()}</p>
           </div>
+
           <div className="calendar-navigation">
-            <button type="button" onClick={() => changeWeek(-1)} aria-label="Previous week">‹</button>
-            <button type="button" className="calendar-today-button" onClick={goToToday}>Today</button>
-            <button type="button" onClick={() => changeWeek(1)} aria-label="Next week">›</button>
+            <button
+              type="button"
+              onClick={() => changeWeek(-1)}
+              aria-label="Previous week"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="calendar-today-button"
+              onClick={goToToday}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => changeWeek(1)}
+              aria-label="Next week"
+            >
+              ›
+            </button>
           </div>
+        </div>
+
+        <div className="schedule-physician-filter">
+          <label htmlFor="schedule-physician-filter">
+            View schedule for
+          </label>
+
+          <select
+            id="schedule-physician-filter"
+            value={physicianFilter}
+            onChange={(event) => setPhysicianFilter(event.target.value)}
+          >
+            <option value="All">All physicians</option>
+            {physicianDirectory.map((physician) => (
+              <option key={physician.id} value={physician.name}>
+                {physician.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="calendar-legend">
           <span><i className="legend-dot sage" /> Initial evaluation</span>
           <span><i className="legend-dot blue" /> Follow-up</span>
           <span><i className="legend-dot peach" /> Progress check</span>
+          <span className="calendar-availability-key">
+            <i /> Click an open time to schedule
+          </span>
         </div>
 
-        <div className="weekly-calendar">
-          {weekDays.map((date) => {
-            const dateKey = formatDateKey(date)
-            const dayAppointments = sampleAppointments.filter(
-              (appointment) => appointment.date === dateKey,
-            )
-            const isWednesday = dateKey === '2026-12-02'
+        <div className="weekly-calendar-scroll">
+          <div className="weekly-calendar-grid">
+            <div className="calendar-time-column">
+              <div className="calendar-time-heading">Time</div>
+              <div
+                className="calendar-time-track"
+                style={{ height: `${dayHeight}px` }}
+              >
+                {timeLabels.map((hour) => (
+                  <div
+                    className="calendar-hour-label"
+                    key={hour}
+                    style={{
+                      top: `${(hour - openingHour) * 60 * pixelsPerMinute}px`,
+                    }}
+                  >
+                    {formatDisplayTime(hour * 60)}
+                  </div>
+                ))}
+              </div>
+            </div>
 
-            return (
-              <div className={`calendar-day ${isWednesday ? 'current-day' : ''}`} key={dateKey}>
-                <div className="calendar-day-heading">
-                  <span>{date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
-                  <strong>{date.getDate()}</strong>
-                  {isWednesday && <small>Today</small>}
-                </div>
+            {weekDays.map((date) => {
+              const dateKey = formatDateKey(date)
+              const dayAppointments = getAppointmentsForDay(dateKey)
+              const positionedAppointments =
+                getPositionedAppointments(dayAppointments)
+              const isWednesday = dateKey === '2026-12-02'
 
-                <div className="calendar-day-appointments">
-                  {dayAppointments.length > 0 ? (
-                    dayAppointments.map((appointment) => (
-                      <article className={`calendar-appointment ${appointment.color}`} key={`${appointment.date}-${appointment.time}-${appointment.name}`}>
-                        <strong>{appointment.time}</strong>
-                        <span className="calendar-appointment-name">{appointment.name}</span>
-                        <span>{appointment.type}</span>
-                        <small>{appointment.duration}</small>
-                      </article>
-                    ))
-                  ) : (
-                    <div className="calendar-no-appointments">No appointments</div>
-                  )}
-                  <div className="calendar-open-slot">
-                    <span>＋</span> Open availability
+              return (
+                <div
+                  className={`calendar-day-column ${isWednesday ? 'current-day' : ''}`}
+                  key={dateKey}
+                >
+                  <div className="calendar-day-heading">
+                    <span>
+                      {date.toLocaleDateString('en-US', {
+                        weekday: 'short',
+                      })}
+                    </span>
+                    <strong>{date.getDate()}</strong>
+                    {isWednesday && <small>Today</small>}
+                  </div>
+
+                  <div
+                    className="calendar-day-track"
+                    style={{ height: `${dayHeight}px` }}
+                  >
+                    {timeLabels.slice(0, -1).map((hour) => (
+                      <div
+                        className="calendar-hour-line"
+                        key={hour}
+                        style={{
+                          top: `${(hour - openingHour) * 60 * pixelsPerMinute}px`,
+                        }}
+                      />
+                    ))}
+
+                    {Array.from(
+                      { length: minutesPerDay / slotMinutes },
+                      (_, index) => {
+                        const startMinutes =
+                          openingHour * 60 + index * slotMinutes
+                        const availablePhysician = getAvailablePhysician(
+                          dateKey,
+                          startMinutes,
+                        )
+
+                        return (
+                          <button
+                            key={startMinutes}
+                            type="button"
+                            className="calendar-open-slot-button"
+                            style={{
+                              top: `${index * slotMinutes * pixelsPerMinute}px`,
+                              height: `${slotMinutes * pixelsPerMinute}px`,
+                            }}
+                            disabled={!availablePhysician}
+                            onClick={() =>
+                              openAppointmentAtSlot(dateKey, startMinutes)
+                            }
+                            aria-label={
+                              availablePhysician
+                                ? `Schedule with ${availablePhysician} on ${dateKey} at ${formatDisplayTime(startMinutes)}`
+                                : `No 60-minute opening on ${dateKey} at ${formatDisplayTime(startMinutes)}`
+                            }
+                            title={
+                              availablePhysician
+                                ? `Available: ${availablePhysician} · ${formatDisplayTime(startMinutes)}`
+                                : 'No physician available for a 60-minute appointment'
+                            }
+                          />
+                        )
+                      },
+                    )}
+
+                    {positionedAppointments.map((appointment) => {
+                      const top =
+                        (appointment.startMinutes - openingHour * 60) *
+                        pixelsPerMinute
+                      const height =
+                        getDurationMinutes(appointment.duration) *
+                        pixelsPerMinute
+                      const width = 100 / appointment.laneCount
+
+                      return (
+                        <article
+                          className={`calendar-appointment ${appointment.color} ${getDurationMinutes(appointment.duration) <= 30 ? 'compact' : ''}`}
+                          key={`${appointment.date}-${appointment.time}-${appointment.name}-${appointment.physician}`}
+                          style={{
+                            position: 'absolute',
+                            top: `${top}px`,
+                            height: `${height}px`,
+                            left: `calc(${appointment.lane * width}% + 2px)`,
+                            width: `calc(${width}% - 4px)`,
+                            zIndex: 2,
+                          }}
+                          title={`${appointment.name} · ${appointment.type} · ${appointment.duration} · ${appointment.physician}`}
+                        >
+                          <strong>{appointment.time}</strong>
+                          <span className="calendar-appointment-name">
+                            {appointment.name}
+                          </span>
+                          <span className="calendar-appointment-type">
+                            {appointment.type}
+                          </span>
+                          <small>{appointment.duration}</small>
+                          <small className="calendar-appointment-physician">
+                            {appointment.physician}
+                          </small>
+                        </article>
+                      )
+                    })}
+
+                    {dayAppointments.length === 0 && (
+                      <div className="calendar-empty-day-label">
+                        No appointments
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
 
         <div className="calendar-footer">
-          <span>Showing {weekAppointments.length} scheduled appointments</span>
-          <span>Sample schedule · Demo workspace</span>
+          <span>
+            Showing {weekDays.reduce(
+              (total, date) =>
+                total + getAppointmentsForDay(formatDateKey(date)).length,
+              0,
+            )} scheduled appointments
+          </span>
+          <span>Operating hours: 8:00 AM – 6:00 PM</span>
         </div>
       </section>
+
+      {showNewAppointmentForm && (
+        <div
+          className="appointment-modal-overlay"
+          onMouseDown={closeAppointmentForm}
+        >
+          <section
+            className="appointment-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-appointment-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="appointment-modal-heading">
+              <div>
+                <div className="eyebrow">APPOINTMENT COORDINATION</div>
+                <h2 id="new-appointment-title">Schedule an appointment</h2>
+                <p>Add an appointment to your practice calendar.</p>
+              </div>
+
+              <button
+                className="appointment-modal-close"
+                type="button"
+                onClick={closeAppointmentForm}
+                aria-label="Close form"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleAddAppointment}>
+              <div className="appointment-form-fields">
+                <label>
+                  Patient name <span>*</span>
+                  <input
+                    type="text"
+                    value={patientName}
+                    onChange={(event) => setPatientName(event.target.value)}
+                    placeholder="Enter patient name"
+                    required
+                    autoFocus
+                  />
+                </label>
+
+                <label>
+                  Appointment date <span>*</span>
+                  <input
+                    type="date"
+                    value={appointmentDate}
+                    onChange={(event) => setAppointmentDate(event.target.value)}
+                    required
+                  />
+                </label>
+
+                <label>
+                  Appointment time <span>*</span>
+                  <input
+                    type="time"
+                    value={appointmentTime}
+                    onChange={(event) => setAppointmentTime(event.target.value)}
+                    min="08:00"
+                    max="18:00"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Appointment type <span>*</span>
+                  <select
+                    value={appointmentType}
+                    onChange={(event) => setAppointmentType(event.target.value)}
+                    required
+                  >
+                    <option>Initial evaluation</option>
+                    <option>Follow-up visit</option>
+                    <option>Progress check</option>
+                  </select>
+                </label>
+
+                <label>
+                  Duration <span>*</span>
+                  <select
+                    value={appointmentDuration}
+                    onChange={(event) => setAppointmentDuration(event.target.value)}
+                    required
+                  >
+                    <option>30 min</option>
+                    <option>45 min</option>
+                    <option>60 min</option>
+                    <option>90 min</option>
+                  </select>
+                </label>
+
+                <label>
+                  Assigned physician <span>*</span>
+                  <select
+                    value={appointmentPhysician}
+                    onChange={(event) => setAppointmentPhysician(event.target.value)}
+                    required
+                  >
+                    {physicianDirectory.map((physician) => (
+                      <option key={physician.id} value={physician.name}>
+                        {physician.name} · {physician.specialty}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="appointment-form-note">
+                <span>ⓘ</span>
+                This appointment will be added to the demo schedule.
+              </div>
+
+              <div className="appointment-form-actions">
+                <button
+                  className="secondary-button"
+                  type="button"
+                  onClick={closeAppointmentForm}
+                >
+                  Cancel
+                </button>
+                <button className="primary-button" type="submit">
+                  Save appointment
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
 
       <footer className="dashboard-footer">
         <span>VEGA <span className="footer-dot">·</span> Your practice, in sync.</span>
@@ -1015,6 +1824,9 @@ function SchedulePage() {
     </div>
   )
 }
+
+
+
 
 
 const initialTaskRecords = [
@@ -2986,6 +3798,7 @@ function NewPatientForm({
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [assignedPhysician, setAssignedPhysician] = useState('')
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -2994,6 +3807,7 @@ function NewPatientForm({
       name: name.trim(),
       email: email.trim(),
       phone: phone.trim(),
+      assignedPhysician,
     })
   }
 
@@ -3010,7 +3824,7 @@ function NewPatientForm({
           <div>
             <div className="eyebrow">PATIENT MANAGEMENT</div>
             <h2 id="new-patient-title">Add a new patient</h2>
-            <p>Enter the patient's contact information to add them to your directory.</p>
+            <p>Enter the patient's contact information and assign a physician.</p>
           </div>
 
           <button
@@ -3057,6 +3871,22 @@ function NewPatientForm({
                 placeholder="(555) 000-0000"
                 required
               />
+            </label>
+
+            <label>
+              Assigned physician <span>*</span>
+              <select
+                value={assignedPhysician}
+                onChange={(event) => setAssignedPhysician(event.target.value)}
+                required
+              >
+                <option value="">Select a physician</option>
+                {physicianDirectory.map((physician) => (
+                  <option key={physician.id} value={physician.name}>
+                    {physician.name} — {physician.specialty}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
 
