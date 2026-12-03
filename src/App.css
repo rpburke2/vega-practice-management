@@ -1287,6 +1287,7 @@
 }
 
 
+
 /* =========================================
    VEGA — TIME-BASED WEEKLY CALENDAR
 ========================================= */
@@ -1413,7 +1414,7 @@
 }
 
 .legend-dot.peach {
-  background: #d9a17c;
+  background: #C98291;
 }
 
 .calendar-availability-key {
@@ -1476,10 +1477,6 @@
   font-size: 9px;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.calendar-hour-label:last-child {
-  transform: translateY(-100%);
 }
 
 /* Day columns */
@@ -1592,12 +1589,14 @@
 .calendar-appointment {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 3px;
-  padding: 5px 5px;
+  padding: 4px 5px;
   border-left: 3px solid;
   border-radius: 4px;
   overflow: hidden;
   box-sizing: border-box;
+  min-width: 0;
 }
 
 .calendar-appointment.sage {
@@ -1611,51 +1610,55 @@
 }
 
 .calendar-appointment.peach {
-  background: #faf1eb;
-  border-left-color: #d9a17c;
+  background: #F5E5E8;
+  border-left-color: #C98291;
 }
 
-.calendar-appointment > strong {
-  color: var(--navy);
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1.2;
+/* Patient name and appointment time */
+
+.calendar-appointment-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
 }
 
 .calendar-appointment-name {
-  color: #344b58;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #754451;
   font-size: 9px;
   font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.calendar-appointment-type {
+.calendar-appointment-header > strong {
+  flex-shrink: 0;
+  color: var(--navy);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Appointment type and physician */
+
+.calendar-appointment-details {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
   color: #7c8990;
   font-size: 8px;
   line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.calendar-appointment small {
-  color: #8a969b;
-  font-size: 8px;
-  line-height: 1.2;
-}
-
-.calendar-appointment-physician {
-  color: #526c68 !important;
-  font-weight: 600;
-}
-
-.calendar-appointment.compact {
-  gap: 2px;
-  padding: 3px 4px;
-}
-
-.calendar-appointment.compact .calendar-appointment-type,
-.calendar-appointment.compact > small:not(.calendar-appointment-physician) {
-  display: none;
-}
+/* Empty calendar days */
 
 .calendar-empty-day-label {
   position: absolute;
@@ -1726,6 +1729,7 @@
     flex-direction: column;
   }
 }
+
 
 
 
@@ -3338,4 +3342,323 @@
   .schedule-physician-filter select {
     width: 100%;
   }
+}
+
+
+/* =========================================
+   VEGA — CALENDAR REFINEMENTS
+========================================= */
+
+/* Distinct Today column */
+
+.calendar-day-column.current-day {
+  background: #F0EEF8;
+}
+
+.calendar-day-column.current-day .calendar-day-heading {
+  background: #E8E4F3;
+  border-bottom-color: #DAD5E9;
+}
+
+.calendar-day-column.current-day .calendar-day-heading strong {
+  color: #62588B;
+}
+
+.calendar-day-column.current-day .calendar-day-heading small {
+  color: #62588B;
+}
+
+.calendar-day-column.current-day .calendar-day-track {
+  background-color: #F0EEF8;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 21.5px,
+    #E3DFEF 21.5px,
+    #E3DFEF 22.5px
+  );
+}
+
+/* Hour labels align with the beginning of each hour */
+
+.calendar-hour-label {
+  transform: translateY(4px);
+}
+
+.calendar-hour-label.closing-time-label {
+  transform: translateY(-100%);
+}
+
+/* Appointment cards are now interactive buttons */
+
+button.calendar-appointment {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+button.calendar-appointment:hover {
+  filter: brightness(0.97);
+  box-shadow: 0 2px 7px rgba(23, 43, 58, 0.14);
+  z-index: 5 !important;
+}
+
+button.calendar-appointment:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  z-index: 6 !important;
+}
+
+/* =========================================
+   VEGA — APPOINTMENT DETAILS
+========================================= */
+
+.appointment-details-modal {
+  max-width: 480px;
+}
+
+.appointment-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 24px 0;
+  border-top: 1px solid var(--border);
+}
+
+.appointment-detail-list > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.appointment-detail-list span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.appointment-detail-list strong {
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.appointment-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.appointment-detail-actions button {
+  width: 100%;
+}
+
+.appointment-profile-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Cancellation confirmation */
+
+.appointment-confirm-modal {
+  max-width: 430px;
+}
+
+.appointment-confirm-modal h2 {
+  margin: 10px 0;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 20px;
+}
+
+.appointment-confirm-modal > p {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 0 15px;
+  border: 1px solid #E5B9B5;
+  border-radius: 7px;
+  background: #FBF0EF;
+  color: #A3443D;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.danger-button:hover {
+  background: #F7E3E1;
+  border-color: #DDA6A1;
+}
+
+.danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   VEGA — PATIENT PROFILE
+========================================= */
+
+.profile-back-button {
+  display: block;
+  margin-bottom: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-back-button:hover {
+  text-decoration: underline;
+}
+
+.patient-profile-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.patient-profile-card {
+  padding: 22px;
+}
+
+.patient-profile-card:first-child {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.patient-profile-card:first-child h2 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.patient-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--sage, #E9F2EF);
+  color: var(--teal);
+  font-family: 'Manrope', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.patient-status {
+  display: inline-flex;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.patient-status.active {
+  background: #E9F3ED;
+  color: #438064;
+}
+
+.patient-status.inactive {
+  background: #F1F0ED;
+  color: #77766F;
+}
+
+.patient-profile-card .eyebrow {
+  margin-bottom: 15px;
+}
+
+.patient-profile-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 13px;
+}
+
+.patient-profile-detail span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.patient-profile-detail strong {
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.patient-profile-placeholder {
+  margin-top: 16px;
+  padding: 24px;
+}
+
+.patient-profile-placeholder h2 {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+}
+
+.patient-profile-placeholder p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.patient-profile-placeholder > span {
+  color: var(--teal);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .patient-profile-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .appointment-detail-list > div {
+    gap: 10px;
+  }
+}
+
+.calendar-appointment.amber {
+  background: #FBF0DF;
+  border-left: 3px solid #D99A43;
+  color: #76501F;
+}
+
+.legend-dot.amber {
+  background: #D99A43;
 }
