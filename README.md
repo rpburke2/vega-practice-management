@@ -16,6 +16,32 @@ VEGA explores a more unified approach through a modern administrative workspace 
 
 The application brings essential administrative workflows together through a cohesive interface designed to make practice operations easier to understand and coordinate.
 
+## Application Screenshots
+
+VEGA brings essential practice operations together in a unified administrative workspace.
+
+### Dashboard
+
+![VEGA Dashboard — Expanded Sidebar](public/screenshots/dashboard_1.png)
+
+![VEGA Dashboard — Collapsed Sidebar](public/screenshots/dashboard_2.png)
+
+### Application Modules
+
+| Schedule | Patients |
+|---|---|
+| ![VEGA Schedule](public/screenshots/schedule.png) | ![VEGA Patients](public/screenshots/patients.png) |
+
+| Referrals | Tasks |
+|---|---|
+| ![VEGA Referrals](public/screenshots/referrals.png) | ![VEGA Tasks](public/screenshots/tasks.png) |
+
+### Reports & AI Assistant
+
+| Reports | Ask VEGA |
+|---|---|
+| ![VEGA Reports](public/screenshots/reports.png) | ![Ask VEGA Assistant](public/screenshots/ask-vega.png) |
+
 ## Core Modules
 
 ### Dashboard
