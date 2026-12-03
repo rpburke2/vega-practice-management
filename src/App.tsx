@@ -220,6 +220,7 @@ const referralRecords: ReferralRecord[] = [
   },
 ]
 
+
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [taskRecords, setTaskRecords] = useState(initialTaskRecords)
@@ -469,6 +470,7 @@ function App() {
     </div>
   )
 }
+
 
 function PatientProfilePage({
   patient,
@@ -1221,6 +1223,7 @@ function NewReferralForm({ onSave, onCancel }: NewReferralFormProps) {
 
 
 
+
 function SchedulePage({
   patientRecords,
   onViewPatientProfile,
@@ -1914,9 +1917,10 @@ function SchedulePage({
 
             <form onSubmit={handleSaveAppointment}>
               <div className="appointment-form-fields">
-                <label>
-                  Patient name <span>*</span>
+                <div className="appointment-form-field">
+                  <label htmlFor="appointment-patient-name">Patient name <span>*</span></label>
                   <input
+                    id="appointment-patient-name"
                     type="text"
                     value={patientName}
                     onChange={(event) => setPatientName(event.target.value)}
@@ -1930,54 +1934,77 @@ function SchedulePage({
                       <option key={patient.id} value={patient.name} />
                     ))}
                   </datalist>
-                </label>
+                </div>
 
-                <label>
-                  Appointment date <span>*</span>
-                  <input type="date" value={appointmentDate} onChange={(event) => setAppointmentDate(event.target.value)} required />
-                </label>
-
-                <label>
-                  Appointment time <span>*</span>
+                <div className="appointment-form-field">
+                  <label htmlFor="appointment-date">Appointment date <span>*</span></label>
                   <input
+                    id="appointment-date"
+                    type="date"
+                    value={appointmentDate}
+                    onChange={(event) => setAppointmentDate(event.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="appointment-form-field">
+                  <label htmlFor="appointment-time">Appointment time <span>*</span></label>
+                  <input
+                    id="appointment-time"
                     type="time"
                     value={appointmentTime}
                     onChange={(event) => setAppointmentTime(event.target.value)}
                     min="09:00"
                     max={formatInputTime(closingHour * 60 - getDurationMinutes(appointmentDuration))}
+                    step="900"
                     required
                   />
-                </label>
+                </div>
 
-                <label>
-                  Appointment type <span>*</span>
-                  <select value={appointmentType} onChange={(event) => setAppointmentType(event.target.value)} required>
+                <div className="appointment-form-field">
+                  <label htmlFor="appointment-type">Appointment type <span>*</span></label>
+                  <select
+                    id="appointment-type"
+                    value={appointmentType}
+                    onChange={(event) => setAppointmentType(event.target.value)}
+                    required
+                  >
                     <option>Initial evaluation</option>
                     <option>Follow-up visit</option>
                     <option>Progress check</option>
                   </select>
-                </label>
+                </div>
 
-                <label>
-                  Duration <span>*</span>
-                  <select value={appointmentDuration} onChange={(event) => setAppointmentDuration(event.target.value)} required>
+                <div className="appointment-form-field">
+                  <label htmlFor="appointment-duration">Duration <span>*</span></label>
+                  <select
+                    id="appointment-duration"
+                    value={appointmentDuration}
+                    onChange={(event) => setAppointmentDuration(event.target.value)}
+                    required
+                  >
                     <option>30 min</option>
                     <option>45 min</option>
                     <option>60 min</option>
                     <option>90 min</option>
                   </select>
-                </label>
+                </div>
 
-                <label>
-                  Assigned physician <span>*</span>
-                  <select value={appointmentPhysician} onChange={(event) => setAppointmentPhysician(event.target.value)} required>
+                <div className="appointment-form-field">
+                  <label htmlFor="appointment-physician">Assigned physician <span>*</span></label>
+                  <select
+                    id="appointment-physician"
+                    value={appointmentPhysician}
+                    onChange={(event) => setAppointmentPhysician(event.target.value)}
+                    required
+                  >
                     {physicianDirectory.map((physician) => (
                       <option key={physician.id} value={physician.name}>
                         {physician.name} · {physician.specialty}
                       </option>
                     ))}
                   </select>
-                </label>
+                </div>
               </div>
 
               <div className="appointment-form-note">
@@ -2003,6 +2030,7 @@ function SchedulePage({
     </div>
   )
 }
+
 
 
 
@@ -3968,6 +3996,7 @@ function SettingsPage() {
   )
 }
 
+
 function NewPatientForm({
   onSave,
   onCancel,
@@ -4019,9 +4048,10 @@ function NewPatientForm({
 
         <form onSubmit={handleSubmit}>
           <div className="patient-form-fields">
-            <label>
-              Patient name <span>*</span>
+            <div className="patient-form-field">
+              <label htmlFor="new-patient-name">Patient name <span>*</span></label>
               <input
+                id="new-patient-name"
                 type="text"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -4029,33 +4059,36 @@ function NewPatientForm({
                 required
                 autoFocus
               />
-            </label>
+            </div>
 
-            <label>
-              Email address <span>*</span>
+            <div className="patient-form-field">
+              <label htmlFor="new-patient-email">Email address <span>*</span></label>
               <input
+                id="new-patient-email"
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="name@example.com"
                 required
               />
-            </label>
+            </div>
 
-            <label>
-              Phone number <span>*</span>
+            <div className="patient-form-field">
+              <label htmlFor="new-patient-phone">Phone number <span>*</span></label>
               <input
+                id="new-patient-phone"
                 type="tel"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 placeholder="(555) 000-0000"
                 required
               />
-            </label>
+            </div>
 
-            <label>
-              Assigned physician <span>*</span>
+            <div className="patient-form-field">
+              <label htmlFor="new-patient-physician">Assigned physician <span>*</span></label>
               <select
+                id="new-patient-physician"
                 value={assignedPhysician}
                 onChange={(event) => setAssignedPhysician(event.target.value)}
                 required
@@ -4067,7 +4100,7 @@ function NewPatientForm({
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
           </div>
 
           <div className="patient-form-note">
@@ -4092,5 +4125,6 @@ function NewPatientForm({
     </div>
   )
 }
+
 
 export default App

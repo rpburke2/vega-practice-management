@@ -3008,16 +3008,22 @@
   gap: 18px;
 }
 
-.appointment-form-fields label {
+.appointment-form-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.appointment-form-field > label {
+  display: block;
+  width: fit-content;
   color: var(--navy);
   font-size: 13px;
   font-weight: 600;
+  cursor: default;
 }
 
-.appointment-form-fields label > span {
+.appointment-form-field > label > span {
   display: inline;
   color: #c45d54;
 }
@@ -3034,6 +3040,7 @@
   font: inherit;
   font-size: 13px;
   outline: none;
+  box-sizing: border-box;
 }
 
 .appointment-form-fields input:focus,
@@ -3262,6 +3269,28 @@
   outline: none;
   border-color: #267c70;
   box-shadow: 0 0 0 3px rgba(38, 124, 112, 0.1);
+}
+
+/* New Patient form field layout */
+
+.patient-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patient-form-field > label {
+  display: block;
+  width: fit-content;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.patient-form-field > label > span {
+  display: inline;
+  color: #c45d54;
 }
 
 .patient-form-fields select {
