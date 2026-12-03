@@ -3691,3 +3691,26 @@ button.calendar-appointment:focus-visible {
 .legend-dot.amber {
   background: #D99A43;
 }
+
+.patient-name-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.patient-name-button:hover {
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+.patient-name-button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}

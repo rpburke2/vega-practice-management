@@ -415,9 +415,10 @@ function App() {
           />
         ) : activePage === 'Patients' ? (
           <PatientsPage
-            patientRecords={patientRecords}
-            onNewPatient={() => setShowNewPatientForm(true)}
-          />
+  patientRecords={patientRecords}
+  onNewPatient={() => setShowNewPatientForm(true)}
+  onViewPatientProfile={handleViewPatientProfile}
+/>
         ) : activePage === 'Schedule' ? (
           <SchedulePage
             patientRecords={patientRecords}
@@ -768,9 +769,11 @@ function DashboardPage({
 function PatientsPage({
   patientRecords,
   onNewPatient,
+  onViewPatientProfile,
 }: {
   patientRecords: PatientRecord[]
   onNewPatient: () => void
+  onViewPatientProfile: (patientId: string) => void
 }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [physicianFilter, setPhysicianFilter] = useState('All')
@@ -856,7 +859,13 @@ function PatientsPage({
               {filteredPatients.map((patient) => (
                 <tr key={patient.id}>
                   <td>
-                    <div className="patient-name">{patient.name}</div>
+                    <button
+                      className="patient-name-button"
+                      type="button"
+                      onClick={() => onViewPatientProfile(patient.id)}
+                    >
+                      {patient.name}
+                    </button>
                     <div className="patient-email">{patient.email}</div>
                   </td>
                   <td>{patient.id}</td>
