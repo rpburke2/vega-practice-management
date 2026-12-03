@@ -6,13 +6,15 @@ VEGA is a practice operations and administrative management platform concept des
 
 The project explores how everyday practice workflows can be brought together in one organized workspace, helping practice managers coordinate patients, appointments, referrals, and administrative tasks.
 
+VEGA is a portfolio project demonstrating product thinking, interface design, frontend development, application architecture, and technical planning.
+
 ## Project Overview
 
 Independent physical therapy practices often rely on disconnected tools, spreadsheets, and manual processes to manage daily operations.
 
 VEGA explores a more unified approach through a modern administrative workspace built around the people and processes that keep a practice running.
 
-This is a portfolio project built to demonstrate product thinking, interface design, frontend development, application architecture, and technical planning.
+The application brings essential administrative workflows together through a cohesive interface designed to make practice operations easier to understand and coordinate.
 
 ## Core Modules
 
@@ -20,19 +22,25 @@ This is a portfolio project built to demonstrate product thinking, interface des
 A centralized overview of practice activity, operational metrics, and items requiring attention.
 
 ### Patient Management
-An administrative patient directory with searchable fictional patient records.
+An administrative patient directory with searchable fictional patient records and individual patient profiles.
 
 ### Appointment Coordination
-A weekly scheduling workspace for viewing and coordinating appointments.
+An interactive scheduling workspace for viewing, creating, editing, rescheduling, and managing appointments.
 
 ### Referral Management
-A referral pipeline for tracking incoming referrals and their administrative progress.
+A referral pipeline for tracking incoming referrals, assignments, and administrative progress.
 
 ### Task Management
 An interactive task workspace with priorities, categories, filtering, completion tracking, and status summaries.
 
-### AI Assistant & Insights
-An administrative assistant concept that summarizes sample operational records, identifies items requiring attention, and suggests next steps.
+### Ask VEGA — AI Assistant
+An administrative assistant concept that uses fictional practice data to answer operational questions, summarize records, identify items requiring attention, and suggest next steps.
+
+### Reports & Analytics
+A reporting workspace for reviewing practice activity, operational metrics, and performance indicators.
+
+### Settings
+An application configuration workspace for managing available practice and user-interface preferences.
 
 ## Technology Stack
 
@@ -40,8 +48,9 @@ An administrative assistant concept that summarizes sample operational records, 
 - React
 - TypeScript
 - Vite
+- JavaScript
 - CSS
-- JavaScript application state
+- Client-side application state
 
 **Planned production architecture**
 - Supabase
@@ -50,13 +59,15 @@ An administrative assistant concept that summarizes sample operational records, 
 - Row Level Security (RLS)
 - Vercel deployment
 
-The planned production technologies are architectural targets, not currently connected services.
+The planned production technologies represent architectural direction, not currently connected services.
 
-## Application Architecture & Implementation Status
+## Application Architecture & Implementation
 
-VEGA currently operates as an interactive frontend demonstration using fictional sample data and local application state.
+VEGA currently operates as an interactive frontend demonstration using fictional sample data and client-side application state.
 
-The repository is intended to document the architecture and implementation approach required to extend the application into a connected full-stack system.
+The application includes functional navigation, interactive forms, scheduling workflows, administrative record management, reporting interfaces, and an administrative AI assistant demonstration.
+
+The project is structured with future full-stack development in mind.
 
 Planned backend capabilities include:
 
@@ -66,10 +77,17 @@ Planned backend capabilities include:
 - Persistent patient, appointment, referral, and task records
 - Database access policies and Row Level Security
 - Environment configuration and deployment
+- External AI service integration
 
-Live database connectivity, authentication, and production integrations are intentionally not activated.
+Live database connectivity, authentication, and production integrations are intentionally outside the scope of this project.
 
-The demo is designed to remain accessible without requiring external service credentials.
+## AI Assistant Scope
+
+Ask VEGA demonstrates an administrative assistant experience using predefined application logic and fictional practice data.
+
+It is designed to explore how AI-assisted insights could help practice managers understand operational activity and identify potential next steps.
+
+A live large language model integration and autonomous AI agent functionality are not currently implemented.
 
 ## Demo Data & Privacy
 
@@ -113,22 +131,53 @@ npm run dev
 
 Open the local URL provided by Vite in your browser.
 
+### Production Build
+
+To generate a production build:
+
+```bash
+npm run build
+```
+
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Development & Quality Checks
+
+The current frontend implementation has undergone:
+
+- Functional testing across all application modules
+- Navigation and workflow verification
+- Appointment scheduling and time-increment validation
+- Form and interaction testing
+- Tablet responsiveness testing
+- Production build verification
+
 ## Project Goals
 
-VEGA is being developed as a portfolio project to demonstrate:
+VEGA was developed to demonstrate:
 
 - Translating operational problems into product functionality
 - Designing cohesive application workflows
 - Building interactive interfaces with React and TypeScript
 - Managing shared application state
 - Planning relational data models and backend integrations
+- Exploring AI-assisted administrative experiences
 - Documenting technical decisions and implementation boundaries
+- Preparing a frontend application for future deployment and expansion
 
 ## Development Status
 
-The interactive frontend includes the six core modules described above.
+The interactive frontend implementation is complete.
 
-Additional development will focus on application refinement, reporting and settings, architectural documentation, and preparing the project for future backend integration.
+The project has passed its initial functional audit, tablet responsiveness checks, and production build verification.
+
+Remaining portfolio preparation work includes public deployment, repository documentation refinement, and application screenshots.
+
+Backend infrastructure, authentication, persistent data storage, and production integrations remain intentionally unimplemented.
 
 ---
 
