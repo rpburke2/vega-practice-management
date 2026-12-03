@@ -232,6 +232,10 @@ function App() {
   const [selectedPatient, setSelectedPatient] =
     useState<PatientRecord | null>(null)
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(true)
+
   const openTaskCount = taskRecords.filter(
     (task) => !task.completed,
   ).length
@@ -284,26 +288,42 @@ function App() {
     setActivePage('Patient Profile')
   }
 
+  function handleToggleNotifications() {
+    setShowNotifications((current) => !current)
+    setHasUnreadNotifications(false)
+  }
+
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
+        <div className="sidebar-header">
+          <div className="brand">
+            <div className="brand-mark" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <span className="brand-name">VEGA</span>
           </div>
-          <span className="brand-name">VEGA</span>
+
+          <button
+            className="sidebar-toggle"
+            type="button"
+            onClick={() => setSidebarCollapsed((current) => !current)}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? '›' : '‹'}
+          </button>
         </div>
 
-        <div className="practice-switcher">
+        <div className="practice-switcher" title="Northstar PT — Practice workspace">
           <div className="practice-avatar">N</div>
           <div className="practice-info">
             <strong>Northstar PT</strong>
             <span>Practice workspace</span>
           </div>
-          <span className="switcher-chevron">⌄</span>
         </div>
 
         <div className="nav-label">WORKSPACE</div>
@@ -315,6 +335,8 @@ function App() {
               key={item.label}
               onClick={() => setActivePage(item.label)}
               type="button"
+              title={sidebarCollapsed ? item.label : undefined}
+              aria-label={item.label}
               style={{
                 border: 0,
                 background: 'transparent',
@@ -340,6 +362,8 @@ function App() {
             className={`nav-item ${activePage === 'Reports' ? 'active' : ''}`}
             onClick={() => setActivePage('Reports')}
             type="button"
+            title={sidebarCollapsed ? 'Reports' : undefined}
+            aria-label="Reports"
             style={{
               border: 0,
               background: 'transparent',
@@ -357,6 +381,8 @@ function App() {
             className={`nav-item ${activePage === 'Settings' ? 'active' : ''}`}
             onClick={() => setActivePage('Settings')}
             type="button"
+            title={sidebarCollapsed ? 'Settings' : undefined}
+            aria-label="Settings"
             style={{
               border: 0,
               background: 'transparent',
@@ -400,9 +426,72 @@ function App() {
 
           <div className="topbar-actions">
             <span className="today-label">Wednesday, December 2</span>
-            <button className="icon-button" aria-label="Notifications">
-              ♧<i />
-            </button>
+
+            <div className="notification-container">
+              <button
+                className="icon-button"
+                type="button"
+                aria-label="Notifications"
+                aria-expanded={showNotifications}
+                onClick={handleToggleNotifications}
+              >
+                ♧
+                {hasUnreadNotifications && <i />}
+              </button>
+
+              {showNotifications && (
+                <div className="notification-panel">
+                  <div className="notification-panel-heading">
+                    <div>
+                      <h3>Notifications</h3>
+                      <p>You're all caught up on your latest activity.</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="notification-close"
+                      onClick={() => setShowNotifications(false)}
+                      aria-label="Close notifications"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <div className="notification-list">
+                    <div className="notification-item">
+                      <div className="notification-item-icon">↗</div>
+                      <div>
+                        <strong>New referral received</strong>
+                        <p>A new patient referral has been added to your directory.</p>
+                        <span>Today · 9:42 AM</span>
+                      </div>
+                    </div>
+
+                    <div className="notification-item">
+                      <div className="notification-item-icon">✓</div>
+                      <div>
+                        <strong>Task completed</strong>
+                        <p>Patient follow-up documentation was marked complete.</p>
+                        <span>Today · 8:30 AM</span>
+                      </div>
+                    </div>
+
+                    <div className="notification-item">
+                      <div className="notification-item-icon">▦</div>
+                      <div>
+                        <strong>Upcoming appointments</strong>
+                        <p>Your schedule is ready for today's patient visits.</p>
+                        <span>Yesterday</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="notification-panel-footer">
+                    <span>Sample workspace notifications</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="topbar-avatar">JD</div>
           </div>
         </header>
@@ -415,10 +504,10 @@ function App() {
           />
         ) : activePage === 'Patients' ? (
           <PatientsPage
-  patientRecords={patientRecords}
-  onNewPatient={() => setShowNewPatientForm(true)}
-  onViewPatientProfile={handleViewPatientProfile}
-/>
+            patientRecords={patientRecords}
+            onNewPatient={() => setShowNewPatientForm(true)}
+            onViewPatientProfile={handleViewPatientProfile}
+          />
         ) : activePage === 'Schedule' ? (
           <SchedulePage
             patientRecords={patientRecords}

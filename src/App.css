@@ -3714,3 +3714,515 @@ button.calendar-appointment:focus-visible {
   outline-offset: 3px;
   border-radius: 2px;
 }
+
+/* =========================================
+   VEGA — COLLAPSIBLE SIDEBAR
+========================================= */
+
+.app-shell {
+  --sidebar-width: 252px;
+}
+
+.app-shell.sidebar-collapsed {
+  --sidebar-width: 76px;
+}
+
+.app-shell .sidebar {
+  width: var(--sidebar-width);
+  box-sizing: border-box;
+  transition: width 0.25s ease;
+  overflow-x: hidden;
+}
+
+.app-shell .main-content {
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.25s ease;
+  min-width: 0;
+}
+
+/* Sidebar header and toggle */
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+
+.sidebar-header .brand {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.sidebar-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #d9e7e3;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Workspace identity */
+
+.practice-switcher {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.practice-info {
+  min-width: 0;
+}
+
+.practice-info strong,
+.practice-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Navigation layout */
+
+.app-shell .main-nav {
+  align-items: stretch;
+}
+
+.app-shell .nav-item {
+  width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.app-shell .nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+}
+
+.app-shell .sidebar-bottom {
+  min-width: 0;
+}
+
+.app-shell .user-profile {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Collapsed state */
+
+.sidebar-collapsed .sidebar-header {
+  flex-direction: column;
+  justify-content: center;
+  gap: 17px;
+}
+
+.sidebar-collapsed .sidebar-header .brand {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar-collapsed .brand-name,
+.sidebar-collapsed .practice-info,
+.sidebar-collapsed .nav-label,
+.sidebar-collapsed .nav-item > span:not(.nav-icon),
+.sidebar-collapsed .help-card,
+.sidebar-collapsed .user-info,
+.sidebar-collapsed .profile-menu {
+  display: none;
+}
+
+.sidebar-collapsed .sidebar-toggle {
+  width: 32px;
+  height: 28px;
+}
+
+.sidebar-collapsed .practice-switcher {
+  justify-content: center;
+  padding: 8px 0;
+  margin-bottom: 26px;
+  background: transparent;
+  border: 0;
+}
+
+.sidebar-collapsed .main-nav {
+  align-items: center;
+}
+
+.sidebar-collapsed .nav-item {
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.sidebar-collapsed .nav-icon {
+  font-size: 19px;
+}
+
+.sidebar-collapsed .nav-item.active {
+  box-shadow: inset 0 0 0 1px rgba(99, 179, 159, 0.25);
+}
+
+.sidebar-collapsed .user-profile {
+  justify-content: center;
+  padding: 8px 0;
+}
+
+/* Keep the expanded navigation usable on tablet widths */
+
+@media (max-width: 1150px) {
+  .app-shell {
+    --sidebar-width: 220px;
+  }
+
+  .app-shell.sidebar-collapsed {
+    --sidebar-width: 76px;
+  }
+}
+
+@media (max-width: 850px) {
+  .app-shell:not(.sidebar-collapsed) .brand-name,
+  .app-shell:not(.sidebar-collapsed) .practice-info,
+  .app-shell:not(.sidebar-collapsed) .nav-label,
+  .app-shell:not(.sidebar-collapsed) .nav-item > span:not(.nav-icon),
+  .app-shell:not(.sidebar-collapsed) .help-card,
+  .app-shell:not(.sidebar-collapsed) .user-info,
+  .app-shell:not(.sidebar-collapsed) .profile-menu {
+    display: initial;
+  }
+
+  .app-shell:not(.sidebar-collapsed) .nav-label {
+    display: block;
+  }
+
+  .app-shell:not(.sidebar-collapsed) .main-nav {
+    align-items: stretch;
+  }
+
+  .app-shell:not(.sidebar-collapsed) .nav-item {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0 12px;
+  }
+
+  .app-shell:not(.sidebar-collapsed) .brand {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+}
+
+/* =========================================
+   VEGA — NOTIFICATION PANEL
+========================================= */
+
+.notification-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.notification-container .icon-button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.notification-container .icon-button:hover {
+  background: #f1f5f3;
+  color: var(--navy);
+}
+
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: -12px;
+  z-index: 50;
+  width: 350px;
+  max-width: calc(100vw - 30px);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(23, 43, 58, 0.16);
+  color: var(--text);
+  animation: notification-panel-in 0.18s ease-out;
+}
+
+@keyframes notification-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.notification-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 19px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-panel-heading h3 {
+  margin: 0 0 5px;
+  color: var(--navy);
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.notification-panel-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.notification-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #71818a;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.notification-close:hover {
+  background: #f1f5f3;
+  color: var(--navy);
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.notification-item:last-child {
+  border-bottom: 0;
+}
+
+.notification-item-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--sage);
+  color: var(--teal);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.notification-item strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.notification-item p {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.notification-item span {
+  color: #91a0a5;
+  font-size: 10px;
+}
+
+.notification-panel-footer {
+  padding: 11px 20px;
+  border-top: 1px solid var(--border);
+  background: #fafbfa;
+  color: #849399;
+  font-size: 10px;
+}
+
+/* Notification panel on smaller screens */
+
+@media (max-width: 600px) {
+  .notification-panel {
+    right: -50px;
+    width: 330px;
+  }
+}
+
+/* =========================================
+   VEGA — SIDEBAR WORKSPACE REFINEMENT
+========================================= */
+
+/* Keep the workspace object properly sized */
+
+.app-shell .practice-switcher {
+  min-height: 58px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.app-shell .practice-avatar {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.app-shell .practice-info {
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.app-shell .practice-info strong,
+.app-shell .practice-info span {
+  display: block;
+  line-height: 1.4;
+}
+
+/* Collapsed workspace appearance */
+
+.sidebar-collapsed .practice-switcher {
+  min-height: 50px;
+  height: 50px;
+  padding: 8px 0;
+  margin-bottom: 26px;
+  overflow: visible;
+}
+
+.sidebar-collapsed .practice-avatar {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+/* =========================================
+   VEGA — MINIMAL SIDEBAR SCROLLBAR
+========================================= */
+
+.app-shell .sidebar {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(217, 231, 227, 0.22) transparent;
+}
+
+/* Chrome, Edge, and Brave */
+
+.app-shell .sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.app-shell .sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell .sidebar::-webkit-scrollbar-thumb {
+  background: rgba(217, 231, 227, 0.22);
+  border-radius: 10px;
+}
+
+.app-shell .sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(217, 231, 227, 0.45);
+}
+
+.app-shell .sidebar::-webkit-scrollbar-button {
+  display: none;
+}
+
+
+/* =========================================
+   VEGA — MODAL & MAIN APP SCROLLBARS
+========================================= */
+
+/* New Appointment modal + main application */
+
+.app-shell .appointment-modal,
+html,
+body,
+.app-shell .main-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 43, 58, 0.22) transparent;
+}
+
+/* Chrome, Edge, and Brave */
+
+.app-shell .appointment-modal::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.app-shell .main-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+.app-shell .appointment-modal::-webkit-scrollbar-track,
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+.app-shell .main-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell .appointment-modal::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+.app-shell .main-content::-webkit-scrollbar-thumb {
+  background: rgba(23, 43, 58, 0.22);
+  border-radius: 10px;
+}
+
+.app-shell .appointment-modal::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+.app-shell .main-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 43, 58, 0.38);
+}
+
+.app-shell .appointment-modal::-webkit-scrollbar-button,
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button,
+.app-shell .main-content::-webkit-scrollbar-button {
+  display: none;
+}
