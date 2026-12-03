@@ -1,5 +1,10 @@
 # VEGA — Practice Management Platform
 
+
+**[View Live Demo](https://vega-practice-management.vercel.app/)**
+
+VEGA is an interactive practice management application concept built for independent physical therapy practices.
+
 **Your practice, in sync.**
 
 VEGA is a practice operations and administrative management platform concept designed for independent physical therapy practices.
