@@ -1,0 +1,85 @@
+export const dashboardTasks = [
+  {
+    title: 'Review new patient intake',
+    detail: 'Sarah Mitchell · New patient',
+    due: 'Today',
+    priority: 'High',
+  },
+  {
+    title: 'Follow up on referral',
+    detail: 'Dr. James Carter · Referral',
+    due: 'Today',
+    priority: 'Normal',
+  },
+  {
+    title: 'Confirm appointment details',
+    detail: 'Michael Brooks · Scheduling',
+    due: 'Tomorrow',
+    priority: 'Normal',
+  },
+]
+
+export const initialTaskRecords = [
+  {
+    id: 'TK-3021',
+    title: 'Review new patient intake',
+    description: 'Check that the intake packet is complete before the first visit.',
+    category: 'Intake',
+    priority: 'High',
+    due: '2026-12-02',
+    assignee: 'Jordan Davis',
+    completed: false,
+  },
+  {
+    id: 'TK-3020',
+    title: 'Follow up on referral',
+    description: 'Confirm that the referring office sent the supporting information.',
+    category: 'Referrals',
+    priority: 'High',
+    due: '2026-12-02',
+    assignee: 'Morgan Lee',
+    completed: false,
+  },
+  {
+    id: 'TK-3019',
+    title: 'Confirm appointment details',
+    description: 'Verify the time and contact details for the upcoming visit.',
+    category: 'Scheduling',
+    priority: 'Medium',
+    due: '2026-12-03',
+    assignee: 'Jordan Davis',
+    completed: false,
+  },
+  {
+    id: 'TK-3018',
+    title: 'Update provider contact list',
+    description: 'Review the preferred contact details for referral partners.',
+    category: 'Admin',
+    priority: 'Low',
+    due: '2026-12-04',
+    assignee: 'Taylor Brooks',
+    completed: false,
+  },
+  {
+    id: 'TK-3017',
+    title: 'Prepare weekly schedule summary',
+    description: 'Pull together the schedule overview for the team huddle.',
+    category: 'Scheduling',
+    priority: 'Medium',
+    due: '2026-12-01',
+    assignee: 'Jordan Davis',
+    completed: true,
+  },
+  {
+    id: 'TK-3016',
+    title: 'Archive completed intake forms',
+    description: 'Move completed administrative forms into the demo archive.',
+    category: 'Intake',
+    priority: 'Low',
+    due: '2026-11-30',
+    assignee: 'Morgan Lee',
+    completed: true,
+  },
+]
+
+export type TaskRecord = (typeof initialTaskRecords)[number]
