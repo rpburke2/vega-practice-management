@@ -1,6 +1,10 @@
-
-import { useState } from 'react'
-import { initialScheduleAppointments } from '../../data/appointments'
+import { useState, type FormEvent } from 'react'
+import {
+  initialScheduleAppointments,
+  type ScheduleAppointmentRecord,
+} from '../../data/appointments'
+import { initialPatientRecords } from '../../data/patients'
+import { physicianDirectory } from '../../data/physicians'
 
 const START_HOUR = 9
 const END_HOUR = 17
@@ -8,8 +12,31 @@ const HOUR_HEIGHT = 60
 const SLOT_HEIGHT = HOUR_HEIGHT / 4
 const TRACK_HEIGHT = (END_HOUR - START_HOUR) * HOUR_HEIGHT
 
+const appointmentTypes = [
+  'Initial Evaluation',
+  'Follow-up',
+  'Progress Check',
+]
+
+const appointmentDurations = ['15', '30', '45', '60']
+
 function SchedulePage() {
   const [weekStart, setWeekStart] = useState(new Date(2026, 10, 30))
+  const [appointments, setAppointments] =
+    useState<ScheduleAppointmentRecord[]>(initialScheduleAppointments)
+
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedDate, setSelectedDate] = useState('2026-11-30')
+  const [selectedTime, setSelectedTime] = useState('9:00 AM')
+  const [selectedPatientId, setSelectedPatientId] = useState(
+    initialPatientRecords[0]?.id ?? '',
+  )
+  const [selectedType, setSelectedType] = useState('Follow-up')
+  const [selectedDuration, setSelectedDuration] = useState('30')
+  const [selectedPhysician, setSelectedPhysician] = useState(
+    physicianDirectory[0]?.name ?? '',
+  )
+  const [formError, setFormError] = useState('')
 
   const weekDays = Array.from({ length: 5 }, (_, index) => {
     const date = new Date(weekStart)
@@ -27,8 +54,12 @@ function SchedulePage() {
   const formatWeekRange = () => {
     const first = weekDays[0]
     const last = weekDays[4]
-    const firstMonth = first.toLocaleDateString('en-US', { month: 'short' })
-    const lastMonth = last.toLocaleDateString('en-US', { month: 'short' })
+    const firstMonth = first.toLocaleDateString('en-US', {
+      month: 'short',
+    })
+    const lastMonth = last.toLocaleDateString('en-US', {
+      month: 'short',
+    })
 
     return first.getMonth() === last.getMonth()
       ? `${firstMonth} ${first.getDate()} – ${last.getDate()}, ${last.getFullYear()}`
@@ -45,33 +76,44 @@ function SchedulePage() {
 
   const goToToday = () => setWeekStart(new Date(2026, 10, 30))
 
-  const weekAppointments = weekDays.flatMap((date) =>
-    initialScheduleAppointments.filter(
-      (appointment) => appointment.date === formatDateKey(date),
-    ),
-  )
+  const parseTime = (time: string) => {
+    const match = time.trim().toUpperCase().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/)
 
-  const getAppointmentPosition = (time: string, duration: string) => {
-    const normalizedTime = time.trim().toUpperCase()
-    const match = normalizedTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/)
-
-    if (!match) {
-      return { top: 0, height: SLOT_HEIGHT }
-    }
+    if (!match) return null
 
     let hour = Number(match[1])
     const minutes = Number(match[2])
-    const period = match[3]
 
-    if (period === 'PM' && hour !== 12) hour += 12
-    if (period === 'AM' && hour === 12) hour = 0
+    if (match[3] === 'PM' && hour !== 12) hour += 12
+    if (match[3] === 'AM' && hour === 12) hour = 0
 
-    const totalMinutes = hour * 60 + minutes
+    return hour * 60 + minutes
+  }
+
+  const formatTime = (totalMinutes: number) => {
+    const hour = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+    const period = hour >= 12 ? 'PM' : 'AM'
+    const displayHour = hour % 12 || 12
+
+    return `${displayHour}:${String(minutes).padStart(2, '0')} ${period}`
+  }
+
+  const getDurationMinutes = (duration: string) => {
+    const match = duration.match(/\d+/)
+    return match ? Number(match[0]) : 30
+  }
+
+  const getAppointmentPosition = (time: string, duration: string) => {
+    const totalMinutes = parseTime(time)
+
+    if (totalMinutes === null) {
+      return { top: 0, height: SLOT_HEIGHT }
+    }
+
     const startMinutes = START_HOUR * 60
     const top = ((totalMinutes - startMinutes) / 60) * HOUR_HEIGHT
-
-    const durationMatch = duration.match(/\d+/)
-    const durationMinutes = durationMatch ? Number(durationMatch[0]) : 30
+    const durationMinutes = getDurationMinutes(duration)
     const height = Math.max(
       (durationMinutes / 60) * HOUR_HEIGHT,
       SLOT_HEIGHT,
@@ -92,6 +134,139 @@ function SchedulePage() {
     return 'sage'
   }
 
+  const getTypeColor = (type: string) => {
+    if (type === 'Follow-up') return 'blue'
+    if (type === 'Progress Check') return 'peach'
+    return 'sage'
+  }
+
+  const getDayAppointments = (dateKey: string) =>
+    appointments.filter((appointment) => appointment.date === dateKey)
+
+  const isSlotOccupied = (dateKey: string, slotStart: number) => {
+    const slotEnd = slotStart + 15
+
+    return getDayAppointments(dateKey).some((appointment) => {
+      const appointmentStart = parseTime(appointment.time)
+
+      if (appointmentStart === null) return false
+
+      const appointmentEnd =
+        appointmentStart + getDurationMinutes(appointment.duration)
+
+      return appointmentStart < slotEnd && appointmentEnd > slotStart
+    })
+  }
+
+  const openAppointmentModal = (date: string, time: string) => {
+    setSelectedDate(date)
+    setSelectedTime(time)
+    setSelectedPatientId(initialPatientRecords[0]?.id ?? '')
+    setSelectedType('Follow-up')
+    setSelectedDuration('30')
+    setSelectedPhysician(physicianDirectory[0]?.name ?? '')
+    setFormError('')
+    setIsModalOpen(true)
+  }
+
+  const openNewAppointment = () => {
+    const date = formatDateKey(weekDays[0])
+    const dayAppointments = getDayAppointments(date)
+
+    let availableTime = START_HOUR * 60
+
+    while (availableTime < END_HOUR * 60) {
+      const occupied = dayAppointments.some((appointment) => {
+        const start = parseTime(appointment.time)
+
+        if (start === null) return false
+
+        const end = start + getDurationMinutes(appointment.duration)
+
+        return start <= availableTime && end > availableTime
+      })
+
+      if (!occupied) break
+
+      availableTime += 15
+    }
+
+    openAppointmentModal(date, formatTime(availableTime))
+  }
+
+  const closeAppointmentModal = () => {
+    setIsModalOpen(false)
+    setFormError('')
+  }
+
+  const saveAppointment = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFormError('')
+
+    const patient = initialPatientRecords.find(
+      (record) => record.id === selectedPatientId,
+    )
+
+    const startMinutes = parseTime(selectedTime)
+
+    if (!patient || startMinutes === null) {
+      setFormError('Please select a valid patient and appointment time.')
+      return
+    }
+
+    if (!selectedPhysician) {
+      setFormError('Please select a physician.')
+      return
+    }
+
+    const durationMinutes = Number(selectedDuration)
+    const endMinutes = startMinutes + durationMinutes
+
+    if (
+      startMinutes < START_HOUR * 60 ||
+      endMinutes > END_HOUR * 60
+    ) {
+      setFormError('Appointments must fit within the 9:00 AM–5:00 PM schedule.')
+      return
+    }
+
+    const hasConflict = appointments.some((appointment) => {
+      if (appointment.date !== selectedDate) return false
+
+      const existingStart = parseTime(appointment.time)
+
+      if (existingStart === null) return false
+
+      const existingEnd =
+        existingStart + getDurationMinutes(appointment.duration)
+
+      return startMinutes < existingEnd && endMinutes > existingStart
+    })
+
+    if (hasConflict) {
+      setFormError(
+        'This appointment overlaps an existing appointment. Please choose another time.',
+      )
+      return
+    }
+
+    const newAppointment: ScheduleAppointmentRecord = {
+      id: `APT-${Date.now()}`,
+      patientId: patient.id,
+      date: selectedDate,
+      time: selectedTime,
+      name: patient.name,
+      type: selectedType,
+      color: getTypeColor(selectedType),
+      duration: `${durationMinutes} min`,
+      physician: selectedPhysician,
+    }
+
+    setAppointments((current) => [...current, newAppointment])
+    setIsModalOpen(false)
+    setFormError('')
+  }
+
   const hours = Array.from(
     { length: END_HOUR - START_HOUR + 1 },
     (_, index) => index,
@@ -102,6 +277,10 @@ function SchedulePage() {
     (_, index) => index,
   )
 
+  const weekAppointments = weekDays.flatMap((date) =>
+    getDayAppointments(formatDateKey(date)),
+  )
+
   return (
     <div className="dashboard schedule-page">
       <section className="welcome-row">
@@ -110,7 +289,12 @@ function SchedulePage() {
           <h1>Schedule</h1>
           <p>See what's happening across your practice this week.</p>
         </div>
-        <button className="primary-button" type="button">
+
+        <button
+          className="primary-button"
+          type="button"
+          onClick={openNewAppointment}
+        >
           ＋ <span>New appointment</span>
         </button>
       </section>
@@ -119,7 +303,9 @@ function SchedulePage() {
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon teal">▦</span>
           <div>
-            <strong>18</strong>
+            <strong>
+              {getDayAppointments('2026-12-02').length + 14}
+            </strong>
             <span>Appointments today</span>
           </div>
         </article>
@@ -127,7 +313,15 @@ function SchedulePage() {
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon amber">◷</span>
           <div>
-            <strong>4</strong>
+            <strong>
+              {quarterHourSlots.filter(
+                (slotIndex) =>
+                  !isSlotOccupied(
+                    '2026-12-02',
+                    START_HOUR * 60 + slotIndex * 15,
+                  ),
+              ).length}
+            </strong>
             <span>Open time slots</span>
           </div>
         </article>
@@ -214,9 +408,7 @@ function SchedulePage() {
 
             {weekDays.map((date) => {
               const dateKey = formatDateKey(date)
-              const dayAppointments = initialScheduleAppointments.filter(
-                (appointment) => appointment.date === dateKey,
-              )
+              const dayAppointments = getDayAppointments(dateKey)
               const isWednesday = dateKey === '2026-12-02'
 
               return (
@@ -240,19 +432,33 @@ function SchedulePage() {
                     className="calendar-day-track"
                     style={{ height: `${TRACK_HEIGHT}px` }}
                   >
-                    {quarterHourSlots.map((slotIndex) => (
-                      <button
-                        className="calendar-open-slot-button"
-                        type="button"
-                        key={slotIndex}
-                        disabled
-                        aria-label={`Unavailable time slot on ${dateKey}`}
-                        style={{
-                          top: `${slotIndex * SLOT_HEIGHT}px`,
-                          height: `${SLOT_HEIGHT}px`,
-                        }}
-                      />
-                    ))}
+                    {quarterHourSlots.map((slotIndex) => {
+                      const slotStart =
+                        START_HOUR * 60 + slotIndex * 15
+                      const occupied = isSlotOccupied(dateKey, slotStart)
+                      const slotTime = formatTime(slotStart)
+
+                      return (
+                        <button
+                          className="calendar-open-slot-button"
+                          type="button"
+                          key={slotIndex}
+                          disabled={occupied}
+                          aria-label={
+                            occupied
+                              ? `Unavailable at ${slotTime} on ${dateKey}`
+                              : `Create appointment at ${slotTime} on ${dateKey}`
+                          }
+                          onClick={() =>
+                            openAppointmentModal(dateKey, slotTime)
+                          }
+                          style={{
+                            top: `${slotIndex * SLOT_HEIGHT}px`,
+                            height: `${SLOT_HEIGHT}px`,
+                          }}
+                        />
+                      )
+                    })}
 
                     {dayAppointments.length > 0 ? (
                       dayAppointments.map((appointment) => {
@@ -308,6 +514,157 @@ function SchedulePage() {
           <span>Sample schedule · Demo workspace</span>
         </div>
       </section>
+
+      {isModalOpen && (
+        <div className="appointment-modal-overlay">
+          <section
+            className="appointment-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="appointment-modal-title"
+          >
+            <div className="appointment-modal-header">
+              <div>
+                <div className="eyebrow">APPOINTMENT COORDINATION</div>
+                <h2 id="appointment-modal-title">New appointment</h2>
+                <p>Add an appointment to the weekly schedule.</p>
+              </div>
+
+              <button
+                type="button"
+                className="appointment-modal-close"
+                onClick={closeAppointmentModal}
+                aria-label="Close appointment form"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={saveAppointment}>
+              <div className="appointment-form-grid">
+                <label>
+                  Patient
+                  <select
+                    value={selectedPatientId}
+                    onChange={(event) =>
+                      setSelectedPatientId(event.target.value)
+                    }
+                    required
+                  >
+                    <option value="">Select a patient</option>
+                    {initialPatientRecords.map((patient) => (
+                      <option key={patient.id} value={patient.id}>
+                        {patient.name} ({patient.id})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Appointment type
+                  <select
+                    value={selectedType}
+                    onChange={(event) => setSelectedType(event.target.value)}
+                    required
+                  >
+                    {appointmentTypes.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Date
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(event) => setSelectedDate(event.target.value)}
+                    required
+                  />
+                </label>
+
+                <label>
+                  Start time
+                  <select
+                    value={selectedTime}
+                    onChange={(event) => setSelectedTime(event.target.value)}
+                    required
+                  >
+                    {quarterHourSlots.map((slotIndex) => {
+                      const time = formatTime(
+                        START_HOUR * 60 + slotIndex * 15,
+                      )
+
+                      return (
+                        <option key={time} value={time}>
+                          {time}
+                        </option>
+                      )
+                    })}
+                  </select>
+                </label>
+
+                <label>
+                  Duration
+                  <select
+                    value={selectedDuration}
+                    onChange={(event) =>
+                      setSelectedDuration(event.target.value)
+                    }
+                    required
+                  >
+                    {appointmentDurations.map((duration) => (
+                      <option key={duration} value={duration}>
+                        {duration} minutes
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Physician
+                  <select
+                    value={selectedPhysician}
+                    onChange={(event) =>
+                      setSelectedPhysician(event.target.value)
+                    }
+                    required
+                  >
+                    <option value="">Select a physician</option>
+                    {physicianDirectory.map((physician) => (
+                      <option key={physician.id} value={physician.name}>
+                        {physician.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              {formError && (
+                <p className="appointment-form-error" role="alert">
+                  {formError}
+                </p>
+              )}
+
+              <div className="appointment-modal-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={closeAppointmentModal}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" className="primary-button">
+                  Save appointment
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
 
       <footer className="dashboard-footer">
         <span>
