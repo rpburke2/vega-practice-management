@@ -1,26 +1,15 @@
 
 import { useState } from 'react'
+import { initialScheduleAppointments } from '../../data/appointments'
+
+const START_HOUR = 9
+const END_HOUR = 17
+const HOUR_HEIGHT = 60
+const SLOT_HEIGHT = HOUR_HEIGHT / 4
+const TRACK_HEIGHT = (END_HOUR - START_HOUR) * HOUR_HEIGHT
 
 function SchedulePage() {
   const [weekStart, setWeekStart] = useState(new Date(2026, 10, 30))
-
-  const sampleAppointments = [
-    { date: '2026-11-30', time: '9:00 AM', name: 'Sarah Mitchell', type: 'Initial evaluation', color: 'sage', duration: '60 min' },
-    { date: '2026-11-30', time: '10:30 AM', name: 'Michael Brooks', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-11-30', time: '1:00 PM', name: 'Olivia Bennett', type: 'Progress check', color: 'peach', duration: '45 min' },
-    { date: '2026-12-01', time: '9:30 AM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-01', time: '11:00 AM', name: 'Emma Davis', type: 'Initial evaluation', color: 'sage', duration: '60 min' },
-    { date: '2026-12-01', time: '2:00 PM', name: 'Liam Anderson', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-02', time: '9:00 AM', name: 'Olivia Bennett', type: 'Initial evaluation', color: 'sage', duration: '60 min' },
-    { date: '2026-12-02', time: '10:30 AM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-02', time: '11:15 AM', name: 'Emma Davis', type: 'Follow-up visit', color: 'peach', duration: '30 min' },
-    { date: '2026-12-02', time: '1:00 PM', name: 'Liam Anderson', type: 'Progress check', color: 'sage', duration: '45 min' },
-    { date: '2026-12-03', time: '9:30 AM', name: 'Sarah Mitchell', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-03', time: '11:00 AM', name: 'Michael Brooks', type: 'Progress check', color: 'peach', duration: '45 min' },
-    { date: '2026-12-03', time: '2:30 PM', name: 'Noah Williams', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-04', time: '10:00 AM', name: 'Emma Davis', type: 'Follow-up visit', color: 'blue', duration: '30 min' },
-    { date: '2026-12-04', time: '1:30 PM', name: 'Olivia Bennett', type: 'Progress check', color: 'peach', duration: '45 min' },
-  ]
 
   const weekDays = Array.from({ length: 5 }, (_, index) => {
     const date = new Date(weekStart)
@@ -57,9 +46,60 @@ function SchedulePage() {
   const goToToday = () => setWeekStart(new Date(2026, 10, 30))
 
   const weekAppointments = weekDays.flatMap((date) =>
-    sampleAppointments.filter(
+    initialScheduleAppointments.filter(
       (appointment) => appointment.date === formatDateKey(date),
     ),
+  )
+
+  const getAppointmentPosition = (time: string, duration: string) => {
+    const normalizedTime = time.trim().toUpperCase()
+    const match = normalizedTime.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/)
+
+    if (!match) {
+      return { top: 0, height: SLOT_HEIGHT }
+    }
+
+    let hour = Number(match[1])
+    const minutes = Number(match[2])
+    const period = match[3]
+
+    if (period === 'PM' && hour !== 12) hour += 12
+    if (period === 'AM' && hour === 12) hour = 0
+
+    const totalMinutes = hour * 60 + minutes
+    const startMinutes = START_HOUR * 60
+    const top = ((totalMinutes - startMinutes) / 60) * HOUR_HEIGHT
+
+    const durationMatch = duration.match(/\d+/)
+    const durationMinutes = durationMatch ? Number(durationMatch[0]) : 30
+    const height = Math.max(
+      (durationMinutes / 60) * HOUR_HEIGHT,
+      SLOT_HEIGHT,
+    )
+
+    return { top, height }
+  }
+
+  const formatHour = (hour: number) => {
+    const period = hour >= 12 ? 'PM' : 'AM'
+    const displayHour = hour % 12 || 12
+    return `${displayHour}:00 ${period}`
+  }
+
+  const getAppointmentColor = (color: string) => {
+    if (color === 'blue') return 'blue'
+    if (color === 'peach' || color === 'amber') return 'peach'
+    return 'sage'
+  }
+
+  const hours = Array.from(
+    { length: END_HOUR - START_HOUR + 1 },
+    (_, index) => index,
+  )
+
+  const quarterHourSlots = Array.from(
+    { length: (END_HOUR - START_HOUR) * 4 },
+    (_, index) => index,
   )
 
   return (
@@ -83,6 +123,7 @@ function SchedulePage() {
             <span>Appointments today</span>
           </div>
         </article>
+
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon amber">◷</span>
           <div>
@@ -90,6 +131,7 @@ function SchedulePage() {
             <span>Open time slots</span>
           </div>
         </article>
+
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon blue">◎</span>
           <div>
@@ -105,6 +147,7 @@ function SchedulePage() {
             <h2>Weekly schedule</h2>
             <p>{formatWeekRange()}</p>
           </div>
+
           <div className="calendar-navigation">
             <button
               type="button"
@@ -113,6 +156,7 @@ function SchedulePage() {
             >
               ‹
             </button>
+
             <button
               type="button"
               className="calendar-today-button"
@@ -120,6 +164,7 @@ function SchedulePage() {
             >
               Today
             </button>
+
             <button
               type="button"
               onClick={() => changeWeek(1)}
@@ -131,64 +176,135 @@ function SchedulePage() {
         </div>
 
         <div className="calendar-legend">
-          <span><i className="legend-dot sage" /> Initial evaluation</span>
-          <span><i className="legend-dot blue" /> Follow-up</span>
-          <span><i className="legend-dot peach" /> Progress check</span>
+          <span>
+            <i className="legend-dot sage" /> Initial evaluation
+          </span>
+          <span>
+            <i className="legend-dot blue" /> Follow-up
+          </span>
+          <span>
+            <i className="legend-dot peach" /> Progress check
+          </span>
         </div>
 
-        <div className="weekly-calendar">
-          {weekDays.map((date) => {
-            const dateKey = formatDateKey(date)
-            const dayAppointments = sampleAppointments.filter(
-              (appointment) => appointment.date === dateKey,
-            )
-            const isWednesday = dateKey === '2026-12-02'
+        <div className="weekly-calendar-scroll">
+          <div className="weekly-calendar-grid">
+            <div className="calendar-time-column">
+              <div className="calendar-time-heading">Time</div>
 
-            return (
               <div
-                className={`calendar-day ${isWednesday ? 'current-day' : ''}`}
-                key={dateKey}
+                className="calendar-time-track"
+                style={{ height: `${TRACK_HEIGHT}px` }}
               >
-                <div className="calendar-day-heading">
-                  <span>
-                    {date.toLocaleDateString('en-US', { weekday: 'short' })}
-                  </span>
-                  <strong>{date.getDate()}</strong>
-                  {isWednesday && <small>Today</small>}
-                </div>
+                {hours.map((hourIndex) => {
+                  const hour = START_HOUR + hourIndex
 
-                <div className="calendar-day-appointments">
-                  {dayAppointments.length > 0 ? (
-                    dayAppointments.map((appointment) => (
-                      <article
-                        className={`calendar-appointment ${appointment.color}`}
-                        key={`${appointment.date}-${appointment.time}-${appointment.name}`}
-                      >
-                        <strong>{appointment.time}</strong>
-                        <span className="calendar-appointment-name">
-                          {appointment.name}
-                        </span>
-                        <span>{appointment.type}</span>
-                        <small>{appointment.duration}</small>
-                      </article>
-                    ))
-                  ) : (
-                    <div className="calendar-no-appointments">
-                      No appointments
-                    </div>
-                  )}
+                  return (
+                    <span
+                      className="calendar-hour-label"
+                      key={hour}
+                      style={{ top: `${hourIndex * HOUR_HEIGHT}px` }}
+                    >
+                      {formatHour(hour)}
+                    </span>
+                  )
+                })}
+              </div>
+            </div>
 
-                  <div className="calendar-open-slot">
-                    <span>＋</span> Open availability
+            {weekDays.map((date) => {
+              const dateKey = formatDateKey(date)
+              const dayAppointments = initialScheduleAppointments.filter(
+                (appointment) => appointment.date === dateKey,
+              )
+              const isWednesday = dateKey === '2026-12-02'
+
+              return (
+                <div
+                  className={`calendar-day-column ${isWednesday ? 'current-day' : ''}`}
+                  key={dateKey}
+                >
+                  <div className="calendar-day-heading">
+                    <span>
+                      {date.toLocaleDateString('en-US', {
+                        weekday: 'short',
+                      })}
+                    </span>
+
+                    <strong>{date.getDate()}</strong>
+
+                    {isWednesday && <small>Today</small>}
+                  </div>
+
+                  <div
+                    className="calendar-day-track"
+                    style={{ height: `${TRACK_HEIGHT}px` }}
+                  >
+                    {quarterHourSlots.map((slotIndex) => (
+                      <button
+                        className="calendar-open-slot-button"
+                        type="button"
+                        key={slotIndex}
+                        disabled
+                        aria-label={`Unavailable time slot on ${dateKey}`}
+                        style={{
+                          top: `${slotIndex * SLOT_HEIGHT}px`,
+                          height: `${SLOT_HEIGHT}px`,
+                        }}
+                      />
+                    ))}
+
+                    {dayAppointments.length > 0 ? (
+                      dayAppointments.map((appointment) => {
+                        const position = getAppointmentPosition(
+                          appointment.time,
+                          appointment.duration,
+                        )
+
+                        return (
+                          <article
+                            className={`calendar-appointment ${getAppointmentColor(appointment.color)}`}
+                            key={appointment.id}
+                            style={{
+                              position: 'absolute',
+                              top: `${position.top}px`,
+                              left: '4px',
+                              right: '4px',
+                              height: `${position.height}px`,
+                              zIndex: 2,
+                            }}
+                            title={`${appointment.name} · ${appointment.type} · ${appointment.physician}`}
+                          >
+                            <div className="calendar-appointment-header">
+                              <span className="calendar-appointment-name">
+                                {appointment.name}
+                              </span>
+
+                              <strong>{appointment.time}</strong>
+                            </div>
+
+                            <span className="calendar-appointment-details">
+                              {appointment.type} · {appointment.physician}
+                            </span>
+                          </article>
+                        )
+                      })
+                    ) : (
+                      <div className="calendar-empty-day-label">
+                        No appointments
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
 
         <div className="calendar-footer">
-          <span>Showing {weekAppointments.length} scheduled appointments</span>
+          <span>
+            Showing {weekAppointments.length} scheduled appointments
+          </span>
           <span>Sample schedule · Demo workspace</span>
         </div>
       </section>

@@ -1543,9 +1543,9 @@
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent 21.5px,
-    #edf1ef 21.5px,
-    #edf1ef 22.5px
+    transparent 14px,
+    #edf1ef 14px,
+    #edf1ef 15px
   );
   overflow: hidden;
 }
