@@ -1,10 +1,7 @@
 
-import { useState, type FormEvent } from 'react'
-import {
-  initialScheduleAppointments,
-  type ScheduleAppointmentRecord,
-} from '../../data/appointments'
-import { initialPatientRecords } from '../../data/patients'
+import { useState, type FormEvent, type Dispatch, type SetStateAction } from 'react'
+import type { PatientRecord } from '../../data/patients'
+import type { ScheduleAppointmentRecord } from '../../data/appointments'
 import { physicianDirectory } from '../../data/physicians'
 
 const START_HOUR = 9
@@ -24,12 +21,18 @@ const appointmentDurations = ['15', '30', '45', '60']
 
 type SchedulePageProps = {
   onViewPatientProfile: (patientId: string) => void
+  patientRecords: PatientRecord[]
+  appointmentRecords: ScheduleAppointmentRecord[]
+  setAppointmentRecords: Dispatch<SetStateAction<ScheduleAppointmentRecord[]>>
 }
 
-function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
+function SchedulePage({
+  onViewPatientProfile,
+  patientRecords,
+  appointmentRecords,
+  setAppointmentRecords,
+}: SchedulePageProps) {
   const [weekStart, setWeekStart] = useState(new Date(2026, 10, 30))
-  const [appointments, setAppointments] =
-    useState<ScheduleAppointmentRecord[]>(initialScheduleAppointments)
 
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSummaryOpen, setIsSummaryOpen] = useState(false)
@@ -43,7 +46,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
   const [selectedDate, setSelectedDate] = useState('2026-11-30')
   const [selectedTime, setSelectedTime] = useState('9:00 AM')
   const [selectedPatientId, setSelectedPatientId] = useState(
-    initialPatientRecords[0]?.id ?? '',
+    patientRecords[0]?.id ?? '',
   )
   const [selectedType, setSelectedType] = useState('Follow-up')
   const [selectedDuration, setSelectedDuration] = useState('30')
@@ -59,12 +62,12 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
     return date
   })
 
-  const selectedAppointment = appointments.find(
+  const selectedAppointment = appointmentRecords.find(
     (appointment) => appointment.id === selectedAppointmentId,
   )
 
   const selectedAppointmentPatient = selectedAppointment
-    ? initialPatientRecords.find(
+    ? patientRecords.find(
         (patient) =>
           patient.id === selectedAppointment.patientId ||
           patient.name === selectedAppointment.name,
@@ -180,7 +183,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
   }
 
   const getDayAppointments = (dateKey: string) =>
-    appointments.filter((appointment) => appointment.date === dateKey)
+    appointmentRecords.filter((appointment) => appointment.date === dateKey)
 
   const isSlotOccupied = (dateKey: string, slotStart: number) => {
     const slotEnd = slotStart + 15
@@ -202,7 +205,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
     setIsCancelConfirmationOpen(false)
     setSelectedDate(date)
     setSelectedTime(time)
-    setSelectedPatientId(initialPatientRecords[0]?.id ?? '')
+    setSelectedPatientId(patientRecords[0]?.id ?? '')
     setSelectedType('Follow-up')
     setSelectedDuration('30')
     setSelectedPhysician(physicianDirectory[0]?.name ?? '')
@@ -223,7 +226,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
   }
 
   const openEditAppointment = (appointment: ScheduleAppointmentRecord) => {
-    const matchingPatient = initialPatientRecords.find(
+    const matchingPatient = patientRecords.find(
       (patient) =>
         patient.id === appointment.patientId ||
         patient.name === appointment.name,
@@ -278,7 +281,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
     event.preventDefault()
     setFormError('')
 
-    const patient = initialPatientRecords.find(
+    const patient = patientRecords.find(
       (record) => record.id === selectedPatientId,
     )
 
@@ -305,7 +308,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
       return
     }
 
-    const hasConflict = appointments.some((appointment) => {
+    const hasConflict = appointmentRecords.some((appointment) => {
       if (appointment.date !== selectedDate) return false
       if (appointment.id === editingAppointmentId) return false
 
@@ -327,7 +330,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
     }
 
     if (editingAppointmentId) {
-      setAppointments((current) =>
+      setAppointmentRecords((current) =>
         current.map((appointment) =>
           appointment.id === editingAppointmentId
             ? {
@@ -357,7 +360,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
         physician: selectedPhysician,
       }
 
-      setAppointments((current) => [...current, newAppointment])
+      setAppointmentRecords((current) => [...current, newAppointment])
     }
 
     closeAppointmentModal()
@@ -366,7 +369,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
   const confirmCancelAppointment = () => {
     if (!selectedAppointmentId) return
 
-    setAppointments((current) =>
+    setAppointmentRecords((current) =>
       current.filter(
         (appointment) => appointment.id !== selectedAppointmentId,
       ),
@@ -430,9 +433,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon teal">▦</span>
           <div>
-            <strong>
-              {summaryAppointments.length}
-            </strong>
+            <strong>{summaryAppointments.length}</strong>
             <span>Appointments today</span>
           </div>
         </article>
@@ -440,9 +441,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon amber">◷</span>
           <div>
-            <strong>
-              {openTimeSlotCount}
-            </strong>
+            <strong>{openTimeSlotCount}</strong>
             <span>Open time slots</span>
           </div>
         </article>
@@ -836,7 +835,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
                     required
                   >
                     <option value="">Select a patient</option>
-                    {initialPatientRecords.map((patient) => (
+                    {patientRecords.map((patient) => (
                       <option key={patient.id} value={patient.id}>
                         {patient.name} ({patient.id})
                       </option>

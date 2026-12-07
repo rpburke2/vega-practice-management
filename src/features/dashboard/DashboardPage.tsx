@@ -1,9 +1,9 @@
 
 import type { Dispatch, SetStateAction } from 'react'
 
-import { dashboardAppointments } from '../../data/appointments'
 import type { PatientRecord } from '../../data/patients'
 import type { TaskRecord } from '../../data/tasks'
+import type { ScheduleAppointmentRecord } from '../../data/appointments'
 
 type DashboardPageProps = {
   onViewTasks: () => void
@@ -14,9 +14,11 @@ type DashboardPageProps = {
   patientRecords: PatientRecord[]
   taskRecords: TaskRecord[]
   setTaskRecords: Dispatch<SetStateAction<TaskRecord[]>>
+  appointmentRecords: ScheduleAppointmentRecord[]
 }
 
 const DEMO_TODAY = '2026-12-02'
+const DAILY_SCHEDULE_MINUTES = 8 * 60
 
 function getTaskDueLabel(due: string) {
   if (due === DEMO_TODAY) return 'Today'
@@ -40,6 +42,25 @@ function getTaskDueLabel(due: string) {
   })
 }
 
+function getDurationMinutes(duration: string) {
+  const match = duration.match(/\d+/)
+  return match ? Number(match[0]) : 30
+}
+
+function getTimeInMinutes(time: string) {
+  const match = time.trim().toUpperCase().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/)
+
+  if (!match) return 0
+
+  let hour = Number(match[1])
+  const minutes = Number(match[2])
+
+  if (match[3] === 'PM' && hour !== 12) hour += 12
+  if (match[3] === 'AM' && hour === 12) hour = 0
+
+  return hour * 60 + minutes
+}
+
 function DashboardPage({
   onViewTasks,
   onExploreAssistant,
@@ -49,10 +70,28 @@ function DashboardPage({
   patientRecords,
   taskRecords,
   setTaskRecords,
+  appointmentRecords,
 }: DashboardPageProps) {
   const activePatientCount = patientRecords.filter(
     (patient) => patient.status === 'Active',
   ).length
+
+  const todayAppointments = appointmentRecords
+    .filter((appointment) => appointment.date === DEMO_TODAY)
+    .sort(
+      (a, b) => getTimeInMinutes(a.time) - getTimeInMinutes(b.time),
+    )
+
+  const totalBookedMinutes = todayAppointments.reduce(
+    (total, appointment) =>
+      total + getDurationMinutes(appointment.duration),
+    0,
+  )
+
+  const scheduleUtilization = Math.min(
+    100,
+    Math.round((totalBookedMinutes / DAILY_SCHEDULE_MINUTES) * 100),
+  )
 
   const openTasks = taskRecords
     .filter((task) => !task.completed)
@@ -109,9 +148,9 @@ function DashboardPage({
             <span>Appointments today</span>
             <span className="metric-icon blue">▦</span>
           </div>
-          <div className="metric-value">18</div>
+          <div className="metric-value">{todayAppointments.length}</div>
           <div className="metric-foot">
-            <span>Sample schedule</span>
+            <span>Scheduled appointments</span>
           </div>
         </article>
 
@@ -132,11 +171,13 @@ function DashboardPage({
             <span className="metric-icon purple">◷</span>
           </div>
           <div className="metric-value">
-            86<span className="metric-percent">%</span>
+            {scheduleUtilization}<span className="metric-percent">%</span>
           </div>
           <div className="metric-foot">
-            <span>Sample utilization</span>
-            <span className="progress-track"><span /></span>
+            <span>Based on booked time</span>
+            <span className="progress-track">
+              <span style={{ width: `${scheduleUtilization}%` }} />
+            </span>
           </div>
         </article>
       </section>
@@ -164,8 +205,8 @@ function DashboardPage({
           </div>
 
           <div className="appointment-list">
-            {dashboardAppointments.map((appointment) => (
-              <div className="appointment" key={appointment.name}>
+            {todayAppointments.map((appointment) => (
+              <div className="appointment" key={appointment.id}>
                 <span className="appointment-time">{appointment.time}</span>
                 <span className={`appointment-dot ${appointment.color}`} />
                 <div className="appointment-details">
@@ -175,10 +216,16 @@ function DashboardPage({
                 <span className="appointment-arrow">↗</span>
               </div>
             ))}
+
+            {todayAppointments.length === 0 && (
+              <div className="patient-empty">
+                No appointments scheduled for today.
+              </div>
+            )}
           </div>
 
           <div className="schedule-footer">
-            Showing {dashboardAppointments.length} sample appointments
+            Showing {todayAppointments.length} scheduled appointments
             <button
               className="tasks-view-link"
               type="button"

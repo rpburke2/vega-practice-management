@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import './App.css'
 
 import AppShell from './app/AppShell'
@@ -18,6 +19,10 @@ import {
   initialPatientRecords,
   type PatientRecord,
 } from './data/patients'
+import {
+  initialScheduleAppointments,
+  type ScheduleAppointmentRecord,
+} from './data/appointments'
 
 function PatientProfilePage({
   patient,
@@ -129,10 +134,17 @@ function PatientProfilePage({
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
+
   const [taskRecords, setTaskRecords] = useState(initialTaskRecords)
+
   const [patientRecords, setPatientRecords] = useState(initialPatientRecords)
+
+  const [appointmentRecords, setAppointmentRecords] =
+    useState<ScheduleAppointmentRecord[]>(initialScheduleAppointments)
+
   const [selectedPatient, setSelectedPatient] =
     useState<PatientRecord | null>(null)
+
   const [isCreatingPatient, setIsCreatingPatient] = useState(false)
 
   const openTaskCount = taskRecords.filter(
@@ -199,15 +211,16 @@ function App() {
       case 'Dashboard':
         return (
           <DashboardPage
-  onViewTasks={() => setActivePage('Tasks')}
-  onExploreAssistant={() => setActivePage('Assistant')}
-  onNewPatient={handleNewPatient}
-  onViewSchedule={() => setActivePage('Schedule')}
-  onViewReferrals={() => setActivePage('Referrals')}
-  patientRecords={patientRecords}
-  taskRecords={taskRecords}
-  setTaskRecords={setTaskRecords}
-/>
+            onViewTasks={() => setActivePage('Tasks')}
+            onExploreAssistant={() => setActivePage('Assistant')}
+            onNewPatient={handleNewPatient}
+            onViewSchedule={() => setActivePage('Schedule')}
+            onViewReferrals={() => setActivePage('Referrals')}
+            patientRecords={patientRecords}
+            taskRecords={taskRecords}
+            setTaskRecords={setTaskRecords}
+            appointmentRecords={appointmentRecords}
+          />
         )
 
       case 'Patients':
@@ -237,6 +250,13 @@ function App() {
         return (
           <SchedulePage
             onViewPatientProfile={handleViewPatientProfile}
+            patientRecords={patientRecords}
+            appointmentRecords={appointmentRecords}
+            setAppointmentRecords={
+              setAppointmentRecords as Dispatch<
+                SetStateAction<ScheduleAppointmentRecord[]>
+              >
+            }
           />
         )
 
