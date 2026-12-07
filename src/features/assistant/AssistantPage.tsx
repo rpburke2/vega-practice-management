@@ -1,17 +1,20 @@
+
 import { useState } from 'react'
 import { initialTaskRecords } from '../../data/tasks'
-import { referralRecords } from '../../data/referrals'
+import type { ReferralRecord } from '../../data/referrals'
 import { initialPatientRecords } from '../../data/patients'
 
 type TaskRecord = (typeof initialTaskRecords)[number]
 
 type AssistantPageProps = {
   taskRecords: TaskRecord[]
+  referralRecords: ReferralRecord[]
   onNavigate: (page: string) => void
 }
 
 function AssistantPage({
   taskRecords,
+  referralRecords,
   onNavigate,
 }: AssistantPageProps) {
   const [question, setQuestion] = useState('')
@@ -25,10 +28,18 @@ function AssistantPage({
   const overdueTasks = openTasks.filter((task) => task.due < '2026-12-02')
   const intakeTasks = openTasks.filter((task) => task.category === 'Intake')
 
-  const newReferrals = referralRecords.filter((referral) => referral.status === 'New')
-  const reviewReferrals = referralRecords.filter((referral) => referral.status === 'Under Review')
-  const readyReferrals = referralRecords.filter((referral) => referral.status === 'Ready to Schedule')
-  const scheduledReferrals = referralRecords.filter((referral) => referral.status === 'Scheduled')
+  const newReferrals = referralRecords.filter(
+    (referral) => referral.status === 'New',
+  )
+  const reviewReferrals = referralRecords.filter(
+    (referral) => referral.status === 'Under Review',
+  )
+  const readyReferrals = referralRecords.filter(
+    (referral) => referral.status === 'Ready to Schedule',
+  )
+  const scheduledReferrals = referralRecords.filter(
+    (referral) => referral.status === 'Scheduled',
+  )
 
   const suggestions = [
     { label: 'What needs my attention today?' },
@@ -58,7 +69,11 @@ function AssistantPage({
         ? `Start with ${newNames}, then review the ${reviewReferrals.length} referral${reviewReferrals.length === 1 ? '' : 's'} currently under review.`
         : 'There are no new referrals waiting for initial review right now.'
 
-      return `The sample pipeline contains ${referralRecords.length} referrals: ${newReferrals.length} new, ${reviewReferrals.length} under review, ${readyReferrals.length} ready to schedule, ${scheduledReferrals.length} scheduled, and ${referralRecords.filter((item) => item.status === 'Closed').length} closed. ${nextStep} There are also ${readyReferrals.length} referral${readyReferrals.length === 1 ? '' : 's'} marked ready to schedule. These are administrative workflow suggestions based on the demo records.`
+      const closedReferralCount = referralRecords.filter(
+        (item) => item.status === 'Closed',
+      ).length
+
+      return `The sample pipeline contains ${referralRecords.length} referrals: ${newReferrals.length} new, ${reviewReferrals.length} under review, ${readyReferrals.length} ready to schedule, ${scheduledReferrals.length} scheduled, and ${closedReferralCount} closed. ${nextStep} There are also ${readyReferrals.length} referral${readyReferrals.length === 1 ? '' : 's'} marked ready to schedule. These are administrative workflow suggestions based on the demo records.`
     }
 
     if (
@@ -262,8 +277,8 @@ function AssistantPage({
           </form>
 
           <div className="assistant-demo-disclaimer">
-            Demo experience · Responses use fictional sample data. Task updates
-            carry across the Tasks and Assistant workspaces during this session;
+            Demo experience · Responses use fictional sample data. Task and
+            referral updates carry across their workspaces during this session;
             nothing is saved to a database.
           </div>
         </article>

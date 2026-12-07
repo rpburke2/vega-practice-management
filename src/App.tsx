@@ -23,6 +23,10 @@ import {
   initialScheduleAppointments,
   type ScheduleAppointmentRecord,
 } from './data/appointments'
+import {
+  initialReferralRecords,
+  type ReferralRecord,
+} from './data/referrals'
 
 function PatientProfilePage({
   patient,
@@ -142,6 +146,9 @@ function App() {
   const [appointmentRecords, setAppointmentRecords] =
     useState<ScheduleAppointmentRecord[]>(initialScheduleAppointments)
 
+  const [referralRecords, setReferralRecords] =
+    useState<ReferralRecord[]>(initialReferralRecords)
+
   const [selectedPatient, setSelectedPatient] =
     useState<PatientRecord | null>(null)
 
@@ -220,6 +227,7 @@ function App() {
             taskRecords={taskRecords}
             setTaskRecords={setTaskRecords}
             appointmentRecords={appointmentRecords}
+            referralRecords={referralRecords}
           />
         )
 
@@ -261,7 +269,12 @@ function App() {
         )
 
       case 'Referrals':
-        return <ReferralsPage />
+        return (
+          <ReferralsPage
+            referralRecords={referralRecords}
+            setReferralRecords={setReferralRecords}
+          />
+        )
 
       case 'Tasks':
         return (
@@ -275,6 +288,7 @@ function App() {
         return (
           <AssistantPage
             taskRecords={taskRecords}
+            referralRecords={referralRecords}
             onNavigate={setActivePage}
           />
         )

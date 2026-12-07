@@ -1,13 +1,34 @@
 
 import { useState } from 'react'
-import { referralRecords } from '../../data/referrals'
+import type { Dispatch, SetStateAction } from 'react'
 
-function ReferralsPage() {
+import type {
+  ReferralRecord,
+  ReferralStatus,
+} from '../../data/referrals'
+
+type ReferralsPageProps = {
+  referralRecords: ReferralRecord[]
+  setReferralRecords: Dispatch<SetStateAction<ReferralRecord[]>>
+}
+
+function ReferralsPage({
+  referralRecords,
+  setReferralRecords,
+}: ReferralsPageProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
 
-  const referralStatuses = [
+  const referralStatuses: ('All' | ReferralStatus)[] = [
     'All',
+    'New',
+    'Under Review',
+    'Ready to Schedule',
+    'Scheduled',
+    'Closed',
+  ]
+
+  const editableStatuses: ReferralStatus[] = [
     'New',
     'Under Review',
     'Ready to Schedule',
@@ -17,6 +38,7 @@ function ReferralsPage() {
 
   const filteredReferrals = referralRecords.filter((referral) => {
     const search = searchTerm.toLowerCase()
+
     const matchesSearch =
       referral.patient.toLowerCase().includes(search) ||
       referral.provider.toLowerCase().includes(search) ||
@@ -29,8 +51,21 @@ function ReferralsPage() {
     return matchesSearch && matchesStatus
   })
 
-  const countByStatus = (status: string) =>
+  const countByStatus = (status: ReferralStatus) =>
     referralRecords.filter((referral) => referral.status === status).length
+
+  function handleStatusChange(
+    referralId: string,
+    newStatus: ReferralStatus,
+  ) {
+    setReferralRecords((currentRecords) =>
+      currentRecords.map((referral) =>
+        referral.id === referralId
+          ? { ...referral, status: newStatus }
+          : referral,
+      ),
+    )
+  }
 
   return (
     <div className="dashboard referrals-page">
@@ -40,6 +75,7 @@ function ReferralsPage() {
           <h1>Referrals</h1>
           <p>Track incoming referrals and keep every new opportunity moving.</p>
         </div>
+
         <button className="primary-button" type="button">
           ＋ <span>New referral</span>
         </button>
@@ -53,6 +89,7 @@ function ReferralsPage() {
             <span>Total referrals</span>
           </div>
         </article>
+
         <article className="referral-summary-card">
           <span className="referral-summary-icon amber">✳</span>
           <div>
@@ -60,6 +97,7 @@ function ReferralsPage() {
             <span>New referrals</span>
           </div>
         </article>
+
         <article className="referral-summary-card">
           <span className="referral-summary-icon blue">◷</span>
           <div>
@@ -67,6 +105,7 @@ function ReferralsPage() {
             <span>Awaiting review</span>
           </div>
         </article>
+
         <article className="referral-summary-card">
           <span className="referral-summary-icon sage">✓</span>
           <div>
@@ -124,25 +163,47 @@ function ReferralsPage() {
                 <th>Referral ID</th>
               </tr>
             </thead>
+
             <tbody>
               {filteredReferrals.map((referral) => (
                 <tr key={referral.id}>
                   <td>
-                    <div className="referral-patient-name">{referral.patient}</div>
-                    <div className="referral-practice">{referral.practice}</div>
+                    <div className="referral-patient-name">
+                      {referral.patient}
+                    </div>
+                    <div className="referral-practice">
+                      {referral.practice}
+                    </div>
                   </td>
+
                   <td>{referral.provider}</td>
+
                   <td>{referral.received}</td>
+
                   <td>{referral.source}</td>
+
                   <td>
-                    <span
+                    <select
                       className={`referral-status ${referral.status
                         .toLowerCase()
                         .replaceAll(' ', '-')}`}
+                      value={referral.status}
+                      onChange={(event) =>
+                        handleStatusChange(
+                          referral.id,
+                          event.target.value as ReferralStatus,
+                        )
+                      }
+                      aria-label={`Update status for ${referral.patient}`}
                     >
-                      {referral.status}
-                    </span>
+                      {editableStatuses.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
                   </td>
+
                   <td className="referral-id">{referral.id}</td>
                 </tr>
               ))}
@@ -162,8 +223,12 @@ function ReferralsPage() {
       </section>
 
       <footer className="dashboard-footer">
-        <span>VEGA <span className="footer-dot">·</span> Your practice, in sync.</span>
-        <span>Demo workspace <span className="footer-dot">·</span> Sample data</span>
+        <span>
+          VEGA <span className="footer-dot">·</span> Your practice, in sync.
+        </span>
+        <span>
+          Demo workspace <span className="footer-dot">·</span> Sample data
+        </span>
       </footer>
     </div>
   )

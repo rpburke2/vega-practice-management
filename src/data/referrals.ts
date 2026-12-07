@@ -1,3 +1,11 @@
+
+export type ReferralStatus =
+  | 'New'
+  | 'Under Review'
+  | 'Ready to Schedule'
+  | 'Scheduled'
+  | 'Closed'
+
 export type ReferralRecord = {
   id: string
   patient: string
@@ -5,10 +13,10 @@ export type ReferralRecord = {
   practice: string
   received: string
   source: string
-  status: 'New' | 'Under Review' | 'Ready to Schedule' | 'Scheduled' | 'Closed'
+  status: ReferralStatus
 }
 
-export const referralRecords: ReferralRecord[] = [
+export const initialReferralRecords: ReferralRecord[] = [
   {
     id: 'RF-2081',
     patient: 'Ava Thompson',

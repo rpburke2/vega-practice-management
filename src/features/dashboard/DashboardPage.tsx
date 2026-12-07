@@ -4,6 +4,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { PatientRecord } from '../../data/patients'
 import type { TaskRecord } from '../../data/tasks'
 import type { ScheduleAppointmentRecord } from '../../data/appointments'
+import type { ReferralRecord } from '../../data/referrals'
 
 type DashboardPageProps = {
   onViewTasks: () => void
@@ -15,6 +16,7 @@ type DashboardPageProps = {
   taskRecords: TaskRecord[]
   setTaskRecords: Dispatch<SetStateAction<TaskRecord[]>>
   appointmentRecords: ScheduleAppointmentRecord[]
+  referralRecords: ReferralRecord[]
 }
 
 const DEMO_TODAY = '2026-12-02'
@@ -71,10 +73,41 @@ function DashboardPage({
   taskRecords,
   setTaskRecords,
   appointmentRecords,
+  referralRecords,
 }: DashboardPageProps) {
   const activePatientCount = patientRecords.filter(
     (patient) => patient.status === 'Active',
   ).length
+
+  const newReferralCount = referralRecords.filter(
+    (referral) => referral.status === 'New',
+  ).length
+
+  const underReviewCount = referralRecords.filter(
+    (referral) => referral.status === 'Under Review',
+  ).length
+
+  const readyToScheduleCount = referralRecords.filter(
+    (referral) => referral.status === 'Ready to Schedule',
+  ).length
+
+  const referralActivityTotal =
+    newReferralCount + underReviewCount + readyToScheduleCount
+
+  const newReferralPercentage =
+    referralActivityTotal > 0
+      ? (newReferralCount / referralActivityTotal) * 100
+      : 0
+
+  const underReviewPercentage =
+    referralActivityTotal > 0
+      ? (underReviewCount / referralActivityTotal) * 100
+      : 0
+
+  const readyToSchedulePercentage =
+    referralActivityTotal > 0
+      ? (readyToScheduleCount / referralActivityTotal) * 100
+      : 0
 
   const todayAppointments = appointmentRecords
     .filter((appointment) => appointment.date === DEMO_TODAY)
@@ -159,9 +192,9 @@ function DashboardPage({
             <span>New referrals</span>
             <span className="metric-icon amber">↗</span>
           </div>
-          <div className="metric-value">12</div>
+          <div className="metric-value">{newReferralCount}</div>
           <div className="metric-foot">
-            <span>Sample referral data</span>
+            <span>Current referral pipeline</span>
           </div>
         </article>
 
@@ -321,15 +354,28 @@ function DashboardPage({
           </div>
 
           <div className="referral-stats">
-            <div><strong>12</strong><span>New this week</span></div>
-            <div><strong>7</strong><span>Awaiting review</span></div>
-            <div><strong>5</strong><span>Ready to schedule</span></div>
+            <div>
+              <strong>{newReferralCount}</strong>
+              <span>New</span>
+            </div>
+            <div>
+              <strong>{underReviewCount}</strong>
+              <span>Awaiting review</span>
+            </div>
+            <div>
+              <strong>{readyToScheduleCount}</strong>
+              <span>Ready to schedule</span>
+            </div>
           </div>
 
-          <div className="referral-bar">
-            <span />
-            <span />
-            <span />
+          <div
+            className="referral-bar"
+            role="img"
+            aria-label={`${newReferralCount} new, ${underReviewCount} awaiting review, and ${readyToScheduleCount} ready to schedule`}
+          >
+            <span style={{ width: `${newReferralPercentage}%` }} />
+            <span style={{ width: `${underReviewPercentage}%` }} />
+            <span style={{ width: `${readyToSchedulePercentage}%` }} />
           </div>
         </article>
 
