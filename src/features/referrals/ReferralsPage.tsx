@@ -7,6 +7,8 @@ import type {
   ReferralStatus,
 } from '../../data/referrals'
 
+import NewReferralForm from './NewReferralForm'
+
 type ReferralsPageProps = {
   referralRecords: ReferralRecord[]
   setReferralRecords: Dispatch<SetStateAction<ReferralRecord[]>>
@@ -18,6 +20,7 @@ function ReferralsPage({
 }: ReferralsPageProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
+  const [showNewReferralForm, setShowNewReferralForm] = useState(false)
 
   const referralStatuses: ('All' | ReferralStatus)[] = [
     'All',
@@ -67,6 +70,41 @@ function ReferralsPage({
     )
   }
 
+  function handleNewReferral(
+    referralDetails: Omit<ReferralRecord, 'id' | 'status'>,
+  ) {
+    setReferralRecords((currentRecords) => {
+      const highestId = currentRecords.reduce((highest, referral) => {
+        const numericId = Number(referral.id.replace('RF-', ''))
+
+        return Number.isFinite(numericId)
+          ? Math.max(highest, numericId)
+          : highest
+      }, 0)
+
+      const newReferral: ReferralRecord = {
+        ...referralDetails,
+        id: `RF-${String(highestId + 1).padStart(4, '0')}`,
+        status: 'New',
+      }
+
+      return [newReferral, ...currentRecords]
+    })
+
+    setSearchTerm('')
+    setStatusFilter('All')
+    setShowNewReferralForm(false)
+  }
+
+  if (showNewReferralForm) {
+    return (
+      <NewReferralForm
+        onSave={handleNewReferral}
+        onCancel={() => setShowNewReferralForm(false)}
+      />
+    )
+  }
+
   return (
     <div className="dashboard referrals-page">
       <section className="welcome-row">
@@ -76,7 +114,11 @@ function ReferralsPage({
           <p>Track incoming referrals and keep every new opportunity moving.</p>
         </div>
 
-        <button className="primary-button" type="button">
+        <button
+          className="primary-button"
+          type="button"
+          onClick={() => setShowNewReferralForm(true)}
+        >
           ＋ <span>New referral</span>
         </button>
       </section>
