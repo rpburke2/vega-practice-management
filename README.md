@@ -1,13 +1,10 @@
 # VEGA — Practice Management Platform
 
-
 **[View Live Demo](https://vega-practice-management.vercel.app/)**
-
-VEGA is an interactive practice management application concept built for independent physical therapy practices.
 
 **Your practice, in sync.**
 
-VEGA is a practice operations and administrative management platform concept designed for independent physical therapy practices.
+VEGA is an interactive practice management application concept designed for independent physical therapy practices.
 
 The project explores how everyday practice workflows can be brought together in one organized workspace, helping practice managers coordinate patients, appointments, referrals, and administrative tasks.
 
@@ -50,40 +47,39 @@ VEGA brings essential practice operations together in a unified administrative w
 ## Core Modules
 
 ### Dashboard
-A centralized overview of practice activity, operational metrics, and items requiring attention.
+A centralized overview of practice activity, operational metrics, and items requiring attention. Dashboard information reflects shared application state.
 
 ### Patient Management
-An administrative patient directory with searchable fictional patient records and individual patient profiles.
+An administrative patient directory with searchable fictional patient records, individual patient profiles, and a functional new patient workflow.
 
 ### Appointment Coordination
-An interactive scheduling workspace for viewing, creating, editing, rescheduling, and managing appointments.
+An interactive scheduling workspace featuring a weekly calendar, 15-minute scheduling increments, physician filtering, and appointment creation, editing, and cancellation.
 
 ### Referral Management
-A referral pipeline for tracking incoming referrals, assignments, and administrative progress.
+A referral pipeline for tracking incoming referrals, updating referral statuses, and managing new referral submissions. Referral information is shared across relevant application workspaces.
 
 ### Task Management
-An interactive task workspace with priorities, categories, filtering, completion tracking, and status summaries.
+An interactive task workspace with task tracking, priorities, categories, filtering, completion tracking, and status summaries.
 
 ### Ask VEGA — AI Assistant
-An administrative assistant concept that uses fictional practice data to answer operational questions, summarize records, identify items requiring attention, and suggest next steps.
+An administrative assistant demonstration that uses predefined application logic and fictional practice data to answer operational questions, summarize records, and identify items requiring attention.
 
-### Reports & Analytics
-A reporting workspace for reviewing practice activity, operational metrics, and performance indicators.
-
-### Settings
-An application configuration workspace for managing available practice and user-interface preferences.
+### Reports & Settings
+Placeholder workspaces reserved for future development. Both currently display a coming-soon message and do not contain implemented reporting or configuration functionality.
 
 ## Technology Stack
 
 **Current implementation**
-- React
+
+- React 19
 - TypeScript
 - Vite
-- JavaScript
 - CSS
 - Client-side application state
+- ESLint
 
 **Planned production architecture**
+
 - Supabase
 - PostgreSQL
 - Supabase Authentication
@@ -92,15 +88,63 @@ An application configuration workspace for managing available practice and user-
 
 The planned production technologies represent architectural direction, not currently connected services.
 
-## Application Architecture & Implementation
+## Application Architecture
 
-VEGA currently operates as an interactive frontend demonstration using fictional sample data and client-side application state.
+VEGA uses a modular frontend architecture that separates application composition, shared components, feature-specific functionality, and sample data.
 
-The application includes functional navigation, interactive forms, scheduling workflows, administrative record management, reporting interfaces, and an administrative AI assistant demonstration.
+```text
+src/
+├── app/
+│   └── AppShell.tsx
+├── components/
+│   ├── layout/
+│   │   ├── NotificationPanel.tsx
+│   │   ├── PageFooter.tsx
+│   │   ├── Sidebar.tsx
+│   │   └── Topbar.tsx
+│   └── ui/
+│       ├── ComingSoonPage.tsx
+│       └── PageHeader.tsx
+├── data/
+│   ├── appointments.ts
+│   ├── patients.ts
+│   ├── physicians.ts
+│   ├── referrals.ts
+│   └── tasks.ts
+├── features/
+│   ├── assistant/
+│   │   └── AssistantPage.tsx
+│   ├── dashboard/
+│   │   └── DashboardPage.tsx
+│   ├── patients/
+│   │   ├── NewPatientForm.tsx
+│   │   └── PatientsPage.tsx
+│   ├── referrals/
+│   │   ├── NewReferralForm.tsx
+│   │   └── ReferralsPage.tsx
+│   ├── schedule/
+│   │   └── SchedulePage.tsx
+│   └── tasks/
+│       └── TasksPage.tsx
+├── App.css
+├── App.tsx
+├── index.css
+└── main.tsx
+```
 
-The project is structured with future full-stack development in mind.
+### Architecture & Implementation
 
-Planned backend capabilities include:
+The current application is an interactive frontend demonstration using fictional sample data and client-side application state.
+
+`App.tsx` coordinates application-level state and navigation, while `AppShell.tsx` composes the shared application layout.
+
+Feature-specific pages are organized into dedicated directories, shared layout and UI components are maintained separately, and sample records are centralized in the data directory.
+
+This structure improves maintainability and provides a foundation for future development without introducing unnecessary backend complexity into the current portfolio project.
+
+### Backend Planning
+
+Potential future backend capabilities include:
 
 - Relational database design and schema
 - User authentication and session management
@@ -110,13 +154,13 @@ Planned backend capabilities include:
 - Environment configuration and deployment
 - External AI service integration
 
-Live database connectivity, authentication, and production integrations are intentionally outside the scope of this project.
+Live database connectivity, authentication, persistent storage, and production integrations are intentionally outside the scope of the current implementation.
 
 ## AI Assistant Scope
 
 Ask VEGA demonstrates an administrative assistant experience using predefined application logic and fictional practice data.
 
-It is designed to explore how AI-assisted insights could help practice managers understand operational activity and identify potential next steps.
+It explores how AI-assisted insights could help practice managers understand operational activity and identify potential next steps.
 
 A live large language model integration and autonomous AI agent functionality are not currently implemented.
 
@@ -131,6 +175,7 @@ The application is not intended for storing real patient information or protecte
 ## Running Locally
 
 ### Prerequisites
+
 - Node.js
 - npm
 
@@ -164,28 +209,41 @@ Open the local URL provided by Vite in your browser.
 
 ### Production Build
 
-To generate a production build:
+Generate a production build:
 
 ```bash
 npm run build
 ```
 
-To preview the production build locally:
+Preview the production build locally:
 
 ```bash
 npm run preview
+```
+
+### Code Quality
+
+Run ESLint:
+
+```bash
+npm run lint
 ```
 
 ## Development & Quality Checks
 
 The current frontend implementation has undergone:
 
-- Functional testing across all application modules
+- Functional testing across implemented application modules
 - Navigation and workflow verification
 - Appointment scheduling and time-increment validation
-- Form and interaction testing
+- Patient and referral form testing
+- Shared application state verification
+- Task interaction and completion testing
+- Sidebar collapse and expansion testing
+- Notification panel interaction testing
 - Tablet responsiveness testing
-- Production build verification
+- TypeScript compilation and production build verification
+- ESLint validation
 
 ## Project Goals
 
@@ -194,6 +252,7 @@ VEGA was developed to demonstrate:
 - Translating operational problems into product functionality
 - Designing cohesive application workflows
 - Building interactive interfaces with React and TypeScript
+- Organizing a frontend application using modular architecture
 - Managing shared application state
 - Planning relational data models and backend integrations
 - Exploring AI-assisted administrative experiences
@@ -202,11 +261,13 @@ VEGA was developed to demonstrate:
 
 ## Development Status
 
-The interactive frontend implementation is complete.
+The interactive frontend implementation and modular file-structure migration are complete, pending final documentation and regression verification.
 
-The project has passed its initial functional audit, tablet responsiveness checks, and production build verification.
+Implemented workflows include patient management, appointment scheduling, referral management, task management, dashboard activity, and the Ask VEGA assistant demonstration.
 
-Remaining portfolio preparation work includes public deployment, repository documentation refinement, and application screenshots.
+Reports and Settings remain intentional coming-soon placeholders.
+
+The application has passed functional testing, tablet responsiveness checks, TypeScript compilation, ESLint validation, and production build verification during the current review.
 
 Backend infrastructure, authentication, persistent data storage, and production integrations remain intentionally unimplemented.
 
