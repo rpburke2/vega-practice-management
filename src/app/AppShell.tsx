@@ -20,7 +20,9 @@ function AppShell({
   const [showNotifications, setShowNotifications] = useState(false)
 
   return (
-    <div className="app-shell">
+    <div
+      className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}
+    >
       <Sidebar
         activePage={activePage}
         sidebarCollapsed={sidebarCollapsed}
