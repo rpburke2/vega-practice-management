@@ -12,6 +12,7 @@ const END_HOUR = 17
 const HOUR_HEIGHT = 60
 const SLOT_HEIGHT = HOUR_HEIGHT / 4
 const TRACK_HEIGHT = (END_HOUR - START_HOUR) * HOUR_HEIGHT
+const DEMO_TODAY = '2026-12-02'
 
 const appointmentTypes = [
   'Initial Evaluation',
@@ -385,6 +386,24 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
     (_, index) => index,
   )
 
+  const summaryAppointments = getDayAppointments(DEMO_TODAY)
+  const summaryBookedMinutes = summaryAppointments.reduce(
+    (total, appointment) =>
+      total + getDurationMinutes(appointment.duration),
+    0,
+  )
+  const totalAvailableMinutes = (END_HOUR - START_HOUR) * 60
+  const openTimeSlotCount = quarterHourSlots.filter(
+    (slotIndex) =>
+      !isSlotOccupied(
+        DEMO_TODAY,
+        START_HOUR * 60 + slotIndex * 15,
+      ),
+  ).length
+  const scheduleUtilization = Math.round(
+    (summaryBookedMinutes / totalAvailableMinutes) * 100,
+  )
+
   const weekAppointments = weekDays.flatMap((date) =>
     getDayAppointments(formatDateKey(date)),
   )
@@ -412,7 +431,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
           <span className="schedule-summary-icon teal">▦</span>
           <div>
             <strong>
-              {getDayAppointments('2026-12-02').length + 14}
+              {summaryAppointments.length}
             </strong>
             <span>Appointments today</span>
           </div>
@@ -422,13 +441,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
           <span className="schedule-summary-icon amber">◷</span>
           <div>
             <strong>
-              {quarterHourSlots.filter(
-                (slotIndex) =>
-                  !isSlotOccupied(
-                    '2026-12-02',
-                    START_HOUR * 60 + slotIndex * 15,
-                  ),
-              ).length}
+              {openTimeSlotCount}
             </strong>
             <span>Open time slots</span>
           </div>
@@ -437,7 +450,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
         <article className="schedule-summary-card">
           <span className="schedule-summary-icon blue">◎</span>
           <div>
-            <strong>86%</strong>
+            <strong>{scheduleUtilization}%</strong>
             <span>Schedule utilization</span>
           </div>
         </article>
@@ -517,7 +530,7 @@ function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
             {weekDays.map((date) => {
               const dateKey = formatDateKey(date)
               const dayAppointments = getDayAppointments(dateKey)
-              const isWednesday = dateKey === '2026-12-02'
+              const isWednesday = dateKey === DEMO_TODAY
 
               return (
                 <div
