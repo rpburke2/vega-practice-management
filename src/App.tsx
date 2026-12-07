@@ -6,6 +6,7 @@ import AppShell from './app/AppShell'
 
 import DashboardPage from './features/dashboard/DashboardPage'
 import PatientsPage from './features/patients/PatientsPage'
+import NewPatientForm from './features/patients/NewPatientForm'
 import SchedulePage from './features/schedule/SchedulePage'
 import ReferralsPage from './features/referrals/ReferralsPage'
 import TasksPage from './features/tasks/TasksPage'
@@ -129,26 +130,67 @@ function PatientProfilePage({
 function App() {
   const [activePage, setActivePage] = useState('Dashboard')
   const [taskRecords, setTaskRecords] = useState(initialTaskRecords)
+  const [patientRecords, setPatientRecords] = useState(initialPatientRecords)
   const [selectedPatient, setSelectedPatient] =
     useState<PatientRecord | null>(null)
+  const [isCreatingPatient, setIsCreatingPatient] = useState(false)
 
   const openTaskCount = taskRecords.filter(
     (task) => !task.completed,
   ).length
 
   function handleViewPatientProfile(patientId: string) {
-    const patient = initialPatientRecords.find(
+    const patient = patientRecords.find(
       (record) => record.id === patientId,
     )
 
     if (!patient) return
 
     setSelectedPatient(patient)
+    setIsCreatingPatient(false)
     setActivePage('Patients')
   }
 
   function handleBackToPatients() {
     setSelectedPatient(null)
+    setIsCreatingPatient(false)
+    setActivePage('Patients')
+  }
+
+  function handleNewPatient() {
+    setSelectedPatient(null)
+    setIsCreatingPatient(true)
+    setActivePage('Patients')
+  }
+
+  function handleCancelNewPatient() {
+    setIsCreatingPatient(false)
+    setActivePage('Patients')
+  }
+
+  function handleSaveNewPatient(
+    patientDetails: Omit<PatientRecord, 'id'>,
+  ) {
+    const highestPatientNumber = patientRecords.reduce(
+      (highest, patient) => {
+        const patientNumber = Number(patient.id.replace('PT-', ''))
+        return Math.max(highest, patientNumber)
+      },
+      0,
+    )
+
+    const newPatient: PatientRecord = {
+      ...patientDetails,
+      id: `PT-${String(highestPatientNumber + 1).padStart(4, '0')}`,
+    }
+
+    setPatientRecords((currentRecords) => [
+      newPatient,
+      ...currentRecords,
+    ])
+
+    setSelectedPatient(null)
+    setIsCreatingPatient(false)
     setActivePage('Patients')
   }
 
@@ -157,12 +199,27 @@ function App() {
       case 'Dashboard':
         return (
           <DashboardPage
-            onViewTasks={() => setActivePage('Tasks')}
-            onExploreAssistant={() => setActivePage('Assistant')}
-          />
+  onViewTasks={() => setActivePage('Tasks')}
+  onExploreAssistant={() => setActivePage('Assistant')}
+  onNewPatient={handleNewPatient}
+  onViewSchedule={() => setActivePage('Schedule')}
+  onViewReferrals={() => setActivePage('Referrals')}
+  patientRecords={patientRecords}
+  taskRecords={taskRecords}
+  setTaskRecords={setTaskRecords}
+/>
         )
 
       case 'Patients':
+        if (isCreatingPatient) {
+          return (
+            <NewPatientForm
+              onSave={handleSaveNewPatient}
+              onCancel={handleCancelNewPatient}
+            />
+          )
+        }
+
         return selectedPatient ? (
           <PatientProfilePage
             patient={selectedPatient}
@@ -170,6 +227,8 @@ function App() {
           />
         ) : (
           <PatientsPage
+            patientRecords={patientRecords}
+            onNewPatient={handleNewPatient}
             onViewPatientProfile={handleViewPatientProfile}
           />
         )
@@ -211,6 +270,7 @@ function App() {
       openTaskCount={openTaskCount}
       onNavigate={(page) => {
         setSelectedPatient(null)
+        setIsCreatingPatient(false)
         setActivePage(page)
       }}
     >

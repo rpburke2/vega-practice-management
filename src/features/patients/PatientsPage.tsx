@@ -1,15 +1,21 @@
 
 import { useState } from 'react'
-import { initialPatientRecords } from '../../data/patients'
+import type { PatientRecord } from '../../data/patients'
 
 type PatientsPageProps = {
+  patientRecords: PatientRecord[]
+  onNewPatient: () => void
   onViewPatientProfile: (patientId: string) => void
 }
 
-function PatientsPage({ onViewPatientProfile }: PatientsPageProps) {
+function PatientsPage({
+  patientRecords,
+  onNewPatient,
+  onViewPatientProfile,
+}: PatientsPageProps) {
   const [searchTerm, setSearchTerm] = useState('')
 
-  const filteredPatients = initialPatientRecords.filter((patient) => {
+  const filteredPatients = patientRecords.filter((patient) => {
     const search = searchTerm.toLowerCase()
 
     return (
@@ -28,7 +34,11 @@ function PatientsPage({ onViewPatientProfile }: PatientsPageProps) {
           <p>Manage your patient directory and contact information.</p>
         </div>
 
-        <button className="primary-button" type="button">
+        <button
+          className="primary-button"
+          type="button"
+          onClick={onNewPatient}
+        >
           ＋ <span>New patient</span>
         </button>
       </section>
@@ -99,7 +109,7 @@ function PatientsPage({ onViewPatientProfile }: PatientsPageProps) {
         </div>
 
         <div className="patient-table-footer">
-          Showing {filteredPatients.length} of {initialPatientRecords.length} sample patients
+          Showing {filteredPatients.length} of {patientRecords.length} patients
         </div>
       </section>
 

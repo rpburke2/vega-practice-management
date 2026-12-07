@@ -1,16 +1,79 @@
 
-import { dashboardTasks } from '../../data/tasks'
+import type { Dispatch, SetStateAction } from 'react'
+
 import { dashboardAppointments } from '../../data/appointments'
+import type { PatientRecord } from '../../data/patients'
+import type { TaskRecord } from '../../data/tasks'
 
 type DashboardPageProps = {
   onViewTasks: () => void
   onExploreAssistant: () => void
+  onNewPatient: () => void
+  onViewSchedule: () => void
+  onViewReferrals: () => void
+  patientRecords: PatientRecord[]
+  taskRecords: TaskRecord[]
+  setTaskRecords: Dispatch<SetStateAction<TaskRecord[]>>
+}
+
+const DEMO_TODAY = '2026-12-02'
+
+function getTaskDueLabel(due: string) {
+  if (due === DEMO_TODAY) return 'Today'
+
+  const tomorrow = new Date(`${DEMO_TODAY}T12:00:00`)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+
+  const tomorrowDate = [
+    tomorrow.getFullYear(),
+    String(tomorrow.getMonth() + 1).padStart(2, '0'),
+    String(tomorrow.getDate()).padStart(2, '0'),
+  ].join('-')
+
+  if (due === tomorrowDate) return 'Tomorrow'
+
+  if (due < DEMO_TODAY) return 'Overdue'
+
+  return new Date(`${due}T12:00:00`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  })
 }
 
 function DashboardPage({
   onViewTasks,
   onExploreAssistant,
+  onNewPatient,
+  onViewSchedule,
+  onViewReferrals,
+  patientRecords,
+  taskRecords,
+  setTaskRecords,
 }: DashboardPageProps) {
+  const activePatientCount = patientRecords.filter(
+    (patient) => patient.status === 'Active',
+  ).length
+
+  const openTasks = taskRecords
+    .filter((task) => !task.completed)
+    .sort((a, b) => a.due.localeCompare(b.due))
+
+  const highPriorityTaskCount = openTasks.filter(
+    (task) => task.priority === 'High',
+  ).length
+
+  const visibleTasks = openTasks.slice(0, 3)
+
+  function handleToggleTask(taskId: string) {
+    setTaskRecords((currentRecords) =>
+      currentRecords.map((task) =>
+        task.id === taskId
+          ? { ...task, completed: !task.completed }
+          : task,
+      ),
+    )
+  }
+
   return (
     <div className="dashboard">
       <section className="welcome-row">
@@ -19,7 +82,12 @@ function DashboardPage({
           <h1>Good morning, Jordan <span>✳</span></h1>
           <p>Here's what's happening at your practice today.</p>
         </div>
-        <button className="primary-button">
+
+        <button
+          className="primary-button"
+          type="button"
+          onClick={onNewPatient}
+        >
           ＋ <span>New patient</span>
         </button>
       </section>
@@ -30,10 +98,9 @@ function DashboardPage({
             <span>Active patients</span>
             <span className="metric-icon teal">◎</span>
           </div>
-          <div className="metric-value">248</div>
+          <div className="metric-value">{activePatientCount}</div>
           <div className="metric-foot">
-            <span className="positive">↑ 8.2%</span>
-            <span>vs. last month</span>
+            <span>Current directory</span>
           </div>
         </article>
 
@@ -44,8 +111,7 @@ function DashboardPage({
           </div>
           <div className="metric-value">18</div>
           <div className="metric-foot">
-            <span>4 remaining</span>
-            <span> on today's schedule</span>
+            <span>Sample schedule</span>
           </div>
         </article>
 
@@ -56,8 +122,7 @@ function DashboardPage({
           </div>
           <div className="metric-value">12</div>
           <div className="metric-foot">
-            <span className="positive">↑ 3</span>
-            <span> this week</span>
+            <span>Sample referral data</span>
           </div>
         </article>
 
@@ -70,7 +135,7 @@ function DashboardPage({
             86<span className="metric-percent">%</span>
           </div>
           <div className="metric-foot">
-            <span>Looking good</span>
+            <span>Sample utilization</span>
             <span className="progress-track"><span /></span>
           </div>
         </article>
@@ -83,7 +148,13 @@ function DashboardPage({
               <h2>Today's schedule</h2>
               <p>A look at what's coming up.</p>
             </div>
-            <a href="#">View schedule <span>→</span></a>
+            <button
+              className="tasks-view-link"
+              type="button"
+              onClick={onViewSchedule}
+            >
+              View schedule <span>→</span>
+            </button>
           </div>
 
           <div className="schedule-date">
@@ -107,7 +178,14 @@ function DashboardPage({
           </div>
 
           <div className="schedule-footer">
-            Showing 4 of 18 appointments <a href="#">See all</a>
+            Showing {dashboardAppointments.length} sample appointments
+            <button
+              className="tasks-view-link"
+              type="button"
+              onClick={onViewSchedule}
+            >
+              See all
+            </button>
           </div>
         </article>
 
@@ -127,29 +205,46 @@ function DashboardPage({
           </div>
 
           <div className="task-summary">
-            <strong>4 open tasks</strong>
-            <span>1 high priority</span>
+            <strong>{openTasks.length} open tasks</strong>
+            <span>{highPriorityTaskCount} high priority</span>
           </div>
 
           <div className="task-list">
-            {dashboardTasks.map((task) => (
-              <div className="task-item" key={task.title}>
+            {visibleTasks.map((task) => (
+              <div className="task-item" key={task.id}>
                 <button
                   className="task-checkbox"
+                  type="button"
                   aria-label={`Mark ${task.title} complete`}
+                  aria-pressed={task.completed}
+                  onClick={() => handleToggleTask(task.id)}
                 />
+
                 <div className="task-details">
                   <strong>{task.title}</strong>
-                  <span>{task.detail}</span>
+                  <span>{task.description}</span>
                 </div>
+
                 <div className="task-meta">
-                  <span className={task.priority === 'High' ? 'priority-high' : 'priority-normal'}>
+                  <span
+                    className={
+                      task.priority === 'High'
+                        ? 'priority-high'
+                        : 'priority-normal'
+                    }
+                  >
                     {task.priority}
                   </span>
-                  <span>{task.due}</span>
+                  <span>{getTaskDueLabel(task.due)}</span>
                 </div>
               </div>
             ))}
+
+            {visibleTasks.length === 0 && (
+              <div className="patient-empty">
+                All caught up. No open tasks right now.
+              </div>
+            )}
           </div>
 
           <button
@@ -169,7 +264,13 @@ function DashboardPage({
               <h2>Referral activity</h2>
               <p>Keep new opportunities moving.</p>
             </div>
-            <a href="#">View referrals <span>→</span></a>
+            <button
+              className="tasks-view-link"
+              type="button"
+              onClick={onViewReferrals}
+            >
+              View referrals <span>→</span>
+            </button>
           </div>
 
           <div className="referral-stats">
