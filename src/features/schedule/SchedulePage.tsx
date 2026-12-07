@@ -1,3 +1,4 @@
+
 import { useState, type FormEvent } from 'react'
 import {
   initialScheduleAppointments,
@@ -20,12 +21,24 @@ const appointmentTypes = [
 
 const appointmentDurations = ['15', '30', '45', '60']
 
-function SchedulePage() {
+type SchedulePageProps = {
+  onViewPatientProfile: (patientId: string) => void
+}
+
+function SchedulePage({ onViewPatientProfile }: SchedulePageProps) {
   const [weekStart, setWeekStart] = useState(new Date(2026, 10, 30))
   const [appointments, setAppointments] =
     useState<ScheduleAppointmentRecord[]>(initialScheduleAppointments)
 
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false)
+  const [isCancelConfirmationOpen, setIsCancelConfirmationOpen] = useState(false)
+
+  const [editingAppointmentId, setEditingAppointmentId] =
+    useState<string | null>(null)
+  const [selectedAppointmentId, setSelectedAppointmentId] =
+    useState<string | null>(null)
+
   const [selectedDate, setSelectedDate] = useState('2026-11-30')
   const [selectedTime, setSelectedTime] = useState('9:00 AM')
   const [selectedPatientId, setSelectedPatientId] = useState(
@@ -36,6 +49,7 @@ function SchedulePage() {
   const [selectedPhysician, setSelectedPhysician] = useState(
     physicianDirectory[0]?.name ?? '',
   )
+
   const [formError, setFormError] = useState('')
 
   const weekDays = Array.from({ length: 5 }, (_, index) => {
@@ -44,6 +58,18 @@ function SchedulePage() {
     return date
   })
 
+  const selectedAppointment = appointments.find(
+    (appointment) => appointment.id === selectedAppointmentId,
+  )
+
+  const selectedAppointmentPatient = selectedAppointment
+    ? initialPatientRecords.find(
+        (patient) =>
+          patient.id === selectedAppointment.patientId ||
+          patient.name === selectedAppointment.name,
+      )
+    : undefined
+
   const formatDateKey = (date: Date) => {
     const year = date.getFullYear()
     const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -51,9 +77,21 @@ function SchedulePage() {
     return `${year}-${month}-${day}`
   }
 
+  const formatDisplayDate = (dateKey: string) => {
+    const [year, month, day] = dateKey.split('-').map(Number)
+
+    return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    })
+  }
+
   const formatWeekRange = () => {
     const first = weekDays[0]
     const last = weekDays[4]
+
     const firstMonth = first.toLocaleDateString('en-US', {
       month: 'short',
     })
@@ -159,6 +197,8 @@ function SchedulePage() {
   }
 
   const openAppointmentModal = (date: string, time: string) => {
+    setEditingAppointmentId(null)
+    setIsCancelConfirmationOpen(false)
     setSelectedDate(date)
     setSelectedTime(time)
     setSelectedPatientId(initialPatientRecords[0]?.id ?? '')
@@ -166,6 +206,38 @@ function SchedulePage() {
     setSelectedDuration('30')
     setSelectedPhysician(physicianDirectory[0]?.name ?? '')
     setFormError('')
+    setIsModalOpen(true)
+  }
+
+  const openAppointmentSummary = (appointment: ScheduleAppointmentRecord) => {
+    setSelectedAppointmentId(appointment.id)
+    setIsCancelConfirmationOpen(false)
+    setIsSummaryOpen(true)
+  }
+
+  const closeAppointmentSummary = () => {
+    setIsSummaryOpen(false)
+    setSelectedAppointmentId(null)
+    setIsCancelConfirmationOpen(false)
+  }
+
+  const openEditAppointment = (appointment: ScheduleAppointmentRecord) => {
+    const matchingPatient = initialPatientRecords.find(
+      (patient) =>
+        patient.id === appointment.patientId ||
+        patient.name === appointment.name,
+    )
+
+    setEditingAppointmentId(appointment.id)
+    setSelectedDate(appointment.date)
+    setSelectedTime(appointment.time)
+    setSelectedPatientId(matchingPatient?.id ?? '')
+    setSelectedType(appointment.type)
+    setSelectedDuration(String(getDurationMinutes(appointment.duration)))
+    setSelectedPhysician(appointment.physician)
+    setFormError('')
+    setIsCancelConfirmationOpen(false)
+    setIsSummaryOpen(false)
     setIsModalOpen(true)
   }
 
@@ -196,7 +268,9 @@ function SchedulePage() {
 
   const closeAppointmentModal = () => {
     setIsModalOpen(false)
+    setEditingAppointmentId(null)
     setFormError('')
+    setIsCancelConfirmationOpen(false)
   }
 
   const saveAppointment = (event: FormEvent<HTMLFormElement>) => {
@@ -232,6 +306,7 @@ function SchedulePage() {
 
     const hasConflict = appointments.some((appointment) => {
       if (appointment.date !== selectedDate) return false
+      if (appointment.id === editingAppointmentId) return false
 
       const existingStart = parseTime(appointment.time)
 
@@ -250,21 +325,54 @@ function SchedulePage() {
       return
     }
 
-    const newAppointment: ScheduleAppointmentRecord = {
-      id: `APT-${Date.now()}`,
-      patientId: patient.id,
-      date: selectedDate,
-      time: selectedTime,
-      name: patient.name,
-      type: selectedType,
-      color: getTypeColor(selectedType),
-      duration: `${durationMinutes} min`,
-      physician: selectedPhysician,
+    if (editingAppointmentId) {
+      setAppointments((current) =>
+        current.map((appointment) =>
+          appointment.id === editingAppointmentId
+            ? {
+                ...appointment,
+                patientId: patient.id,
+                date: selectedDate,
+                time: selectedTime,
+                name: patient.name,
+                type: selectedType,
+                color: getTypeColor(selectedType),
+                duration: `${durationMinutes} min`,
+                physician: selectedPhysician,
+              }
+            : appointment,
+        ),
+      )
+    } else {
+      const newAppointment: ScheduleAppointmentRecord = {
+        id: `APT-${Date.now()}`,
+        patientId: patient.id,
+        date: selectedDate,
+        time: selectedTime,
+        name: patient.name,
+        type: selectedType,
+        color: getTypeColor(selectedType),
+        duration: `${durationMinutes} min`,
+        physician: selectedPhysician,
+      }
+
+      setAppointments((current) => [...current, newAppointment])
     }
 
-    setAppointments((current) => [...current, newAppointment])
-    setIsModalOpen(false)
-    setFormError('')
+    closeAppointmentModal()
+  }
+
+  const confirmCancelAppointment = () => {
+    if (!selectedAppointmentId) return
+
+    setAppointments((current) =>
+      current.filter(
+        (appointment) => appointment.id !== selectedAppointmentId,
+      ),
+    )
+
+    closeAppointmentSummary()
+    closeAppointmentModal()
   }
 
   const hours = Array.from(
@@ -471,6 +579,16 @@ function SchedulePage() {
                           <article
                             className={`calendar-appointment ${getAppointmentColor(appointment.color)}`}
                             key={appointment.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`View appointment for ${appointment.name} at ${appointment.time}`}
+                            onClick={() => openAppointmentSummary(appointment)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault()
+                                openAppointmentSummary(appointment)
+                              }
+                            }}
                             style={{
                               position: 'absolute',
                               top: `${position.top}px`,
@@ -478,6 +596,7 @@ function SchedulePage() {
                               right: '4px',
                               height: `${position.height}px`,
                               zIndex: 2,
+                              cursor: 'pointer',
                             }}
                             title={`${appointment.name} · ${appointment.type} · ${appointment.physician}`}
                           >
@@ -515,6 +634,152 @@ function SchedulePage() {
         </div>
       </section>
 
+      {isSummaryOpen && selectedAppointment && (
+        <div className="appointment-modal-overlay">
+          <section
+            className="appointment-modal appointment-summary-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="appointment-summary-title"
+          >
+            <div className="appointment-modal-header">
+              <div>
+                <div className="eyebrow">APPOINTMENT DETAILS</div>
+                <h2 id="appointment-summary-title">Appointment summary</h2>
+                <p>Review the appointment and related patient information.</p>
+              </div>
+
+              <button
+                type="button"
+                className="appointment-modal-close"
+                onClick={closeAppointmentSummary}
+                aria-label="Close appointment summary"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="appointment-summary-patient">
+              <div>
+                <span className="eyebrow">PATIENT</span>
+                <h3>{selectedAppointment.name}</h3>
+                {selectedAppointmentPatient && (
+                  <span>{selectedAppointmentPatient.id}</span>
+                )}
+              </div>
+
+              {selectedAppointmentPatient && (
+                <button
+                  type="button"
+                  className="patient-profile-link"
+                  onClick={() =>
+                    onViewPatientProfile(selectedAppointmentPatient.id)
+                  }
+                >
+                  View patient profile →
+                </button>
+              )}
+            </div>
+
+            <div className="appointment-summary-details">
+              <div>
+                <span className="eyebrow">DATE</span>
+                <strong>
+                  {formatDisplayDate(selectedAppointment.date)}
+                </strong>
+              </div>
+
+              <div>
+                <span className="eyebrow">START TIME</span>
+                <strong>{selectedAppointment.time}</strong>
+              </div>
+
+              <div>
+                <span className="eyebrow">DURATION</span>
+                <strong>{selectedAppointment.duration}</strong>
+              </div>
+
+              <div>
+                <span className="eyebrow">APPOINTMENT TYPE</span>
+                <strong>{selectedAppointment.type}</strong>
+              </div>
+
+              <div>
+                <span className="eyebrow">PHYSICIAN</span>
+                <strong>{selectedAppointment.physician}</strong>
+              </div>
+
+              <div>
+                <span className="eyebrow">APPOINTMENT ID</span>
+                <strong>{selectedAppointment.id}</strong>
+              </div>
+            </div>
+
+            {isCancelConfirmationOpen ? (
+              <>
+                <p className="appointment-form-error" role="alert">
+                  Are you sure you want to cancel this appointment? This action
+                  cannot be undone.
+                </p>
+
+                <div className="appointment-modal-actions">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => setIsCancelConfirmationOpen(false)}
+                  >
+                    Keep appointment
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={confirmCancelAppointment}
+                    style={{
+                      color: '#a34e4e',
+                      borderColor: '#e7caca',
+                      background: '#fcf2f2',
+                    }}
+                  >
+                    Yes, cancel appointment
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="appointment-modal-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setIsCancelConfirmationOpen(true)}
+                  style={{
+                    marginRight: 'auto',
+                    color: '#a34e4e',
+                  }}
+                >
+                  Cancel appointment
+                </button>
+
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={closeAppointmentSummary}
+                >
+                  Close
+                </button>
+
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => openEditAppointment(selectedAppointment)}
+                >
+                  Edit appointment
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
       {isModalOpen && (
         <div className="appointment-modal-overlay">
           <section
@@ -526,8 +791,14 @@ function SchedulePage() {
             <div className="appointment-modal-header">
               <div>
                 <div className="eyebrow">APPOINTMENT COORDINATION</div>
-                <h2 id="appointment-modal-title">New appointment</h2>
-                <p>Add an appointment to the weekly schedule.</p>
+                <h2 id="appointment-modal-title">
+                  {editingAppointmentId ? 'Edit appointment' : 'New appointment'}
+                </h2>
+                <p>
+                  {editingAppointmentId
+                    ? 'Update the appointment details below.'
+                    : 'Add an appointment to the weekly schedule.'}
+                </p>
               </div>
 
               <button
@@ -654,11 +925,13 @@ function SchedulePage() {
                   className="secondary-button"
                   onClick={closeAppointmentModal}
                 >
-                  Cancel
+                  Close
                 </button>
 
                 <button type="submit" className="primary-button">
-                  Save appointment
+                  {editingAppointmentId
+                    ? 'Save changes'
+                    : 'Save appointment'}
                 </button>
               </div>
             </form>

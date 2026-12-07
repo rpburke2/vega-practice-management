@@ -2,7 +2,11 @@
 import { useState } from 'react'
 import { initialPatientRecords } from '../../data/patients'
 
-function PatientsPage() {
+type PatientsPageProps = {
+  onViewPatientProfile: (patientId: string) => void
+}
+
+function PatientsPage({ onViewPatientProfile }: PatientsPageProps) {
   const [searchTerm, setSearchTerm] = useState('')
 
   const filteredPatients = initialPatientRecords.filter((patient) => {
@@ -23,7 +27,8 @@ function PatientsPage() {
           <h1>Patients</h1>
           <p>Manage your patient directory and contact information.</p>
         </div>
-        <button className="primary-button">
+
+        <button className="primary-button" type="button">
           ＋ <span>New patient</span>
         </button>
       </section>
@@ -57,16 +62,25 @@ function PatientsPage() {
                 <th>Status</th>
               </tr>
             </thead>
+
             <tbody>
               {filteredPatients.map((patient) => (
                 <tr key={patient.id}>
                   <td>
-                    <div className="patient-name">{patient.name}</div>
+                    <button
+                      type="button"
+                      className="patient-profile-link"
+                      onClick={() => onViewPatientProfile(patient.id)}
+                    >
+                      {patient.name}
+                    </button>
                     <div className="patient-email">{patient.email}</div>
                   </td>
+
                   <td>{patient.id}</td>
                   <td>{patient.phone}</td>
                   <td>{patient.lastVisit}</td>
+
                   <td>
                     <span className={`patient-status ${patient.status.toLowerCase()}`}>
                       {patient.status}
@@ -90,8 +104,12 @@ function PatientsPage() {
       </section>
 
       <footer className="dashboard-footer">
-        <span>VEGA <span className="footer-dot">·</span> Your practice, in sync.</span>
-        <span>Demo workspace <span className="footer-dot">·</span> Sample data</span>
+        <span>
+          VEGA <span className="footer-dot">·</span> Your practice, in sync.
+        </span>
+        <span>
+          Demo workspace <span className="footer-dot">·</span> Sample data
+        </span>
       </footer>
     </div>
   )
