@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import './App.css'
 
 import AppShell from './app/AppShell'
@@ -299,17 +300,21 @@ function App() {
   }
 
   return (
-    <AppShell
-      activePage={activePage}
-      openTaskCount={openTaskCount}
-      onNavigate={(page) => {
-        setSelectedPatient(null)
-        setIsCreatingPatient(false)
-        setActivePage(page)
-      }}
-    >
-      {renderPage()}
-    </AppShell>
+    <>
+      <AppShell
+        activePage={activePage}
+        openTaskCount={openTaskCount}
+        onNavigate={(page) => {
+          setSelectedPatient(null)
+          setIsCreatingPatient(false)
+          setActivePage(page)
+        }}
+      >
+        {renderPage()}
+      </AppShell>
+
+      <Analytics />
+    </>
   )
 }
 
